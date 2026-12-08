@@ -99,7 +99,7 @@ A local commit is not a release until it is pushed, tagged, pinned by full SHA i
 ```bash
 python3 scripts/render_marketplace_entries.py \
   --sha <40-character-release-commit> \
-  --ref nuko-nova-unslop-marketplace-v0.10.6
+  --ref nuko-nova-unslop-marketplace-v0.11.0
 ```
 
 ## License

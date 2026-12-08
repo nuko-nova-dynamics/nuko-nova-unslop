@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.11.0 - 2026-12-08
+
+- The linter checks English and Spanish with the same rules. It groups weak signals into 7 pattern families and reports a family only when its signals cluster. Spanish dialogue rayas and CLI `--` flags no longer count as em dashes. `<!-- unslop:ignore -->`, `disable`, and `enable` comments suppress rules for a line or a region.
+- Shared Markdown recognition handles multi-backtick code spans, math blocks, and HTML block boundaries, so the linter and preservation guard skip more non-prose text.
+- The preservation guard also flags changed modality (`must` to `may`), dropped negation, and altered numbers, dates, and units between a source and its rewrite.
+- The canonical skill, its references, the output style, and Super Tighten were rewritten to resolve 5 conflicting instructions and to add Casual, Creative, and Spanish and other non-English registers. The always-loaded part of the skill is about 16% shorter.
+- Add a versioned eval dataset (`evals/dataset/v1/` with dev, validation, and holdout splits), a blind A/B evaluation harness with OpenAI, Anthropic, and Gemini adapters, an offline stylometry probe, and an experiment ledger under `research/`. None of these ship in the skill package.
+- Accept 6 reviewed upstream pins: `vale`, `avoid-ai-writing`, `cursor-unslop`, `better-writing`, `harper`, and `elithrar-anti-slop`.
+
 ## 0.10.6 - 2026-11-26
 
 - Recognize a first-line code fence after a UTF-8 byte-order mark. The linter now skips its code, and the preservation guard detects edits inside it while retaining original source offsets.
