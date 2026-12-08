@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.12.0 - 2026-12-08
+
+- The ChatGPT MCP host now speaks MCP `2026-07-28`, the stateless revision: clients can skip the handshake, discover the server with `server/discover`, and get `resultType` on every result. 2025-era clients, including ChatGPT, still connect as before.
+- Serve skills through the MCP SDK's official Skills extension (SEP-2640) instead of hand-written `skills/list` and `skills/get` handlers. Skill folders can now be listed with `resources/directory/read`, and `resources/list` shows each skill's `SKILL.md`.
+- Add `unslop`, `tighten`, and `super-tighten` prompts that embed the skill files. `unslop` takes an optional profile with argument completion. No prompt accepts prose.
+- Add the Unslop icon to the server, tools, and prompts, plus the server's description and website. On `2026-07-28`, list and read results allow one hour of caching by any cache.
+- Publish a Server Card (SEP-2127) at `/mcp/server-card` and an AI Catalog at `/.well-known/ai-catalog.json`, so clients and registries can find the endpoint before connecting. The card validates against the extension's JSON Schema, and a test keeps it consistent with `server/discover`.
+- Move the MCP host to `@modelcontextprotocol/server` 2.5.0 and its own HTTP handler, which replaces the `agents` package. The `/mcp` route answers CORS preflight requests, so browser-based MCP clients can connect.
+
 ## 0.11.0 - 2026-12-08
 
 - The linter checks English and Spanish with the same rules. It groups weak signals into 7 pattern families and reports a family only when its signals cluster. Spanish dialogue rayas and CLI `--` flags no longer count as em dashes. `<!-- unslop:ignore -->`, `disable`, and `enable` comments suppress rules for a line or a region.

@@ -8,3 +8,4 @@ node_modules/
 apps/mcp/src/skill-package.generated.ts
 research/experiments/checkpoints/*/files/
 research/experiments/checkpoints/*/diff.patch
+apps/mcp/src/icon.generated.ts

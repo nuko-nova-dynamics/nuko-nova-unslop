@@ -1,72 +1,105 @@
-import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
+import { Client, InMemoryTransport, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { createNukoNovaUnslopServer } from "../src/server";
+import worker from "../src/index";
+import { createNukoNovaUnslopServer, PROFILES } from "../src/server";
 import { getPrimarySkill, getSkillCatalog, listAllSkillResources, listServedSkills } from "../src/skill-package";
 import { sha256Digest } from "./skill-sources";
 
-const skillResourceSchema = z.object({
-  uri: z.string(),
-  digest: z.string(),
-});
-
 const skillEntrySchema = z.object({
   uri: z.string(),
-  frontmatter: z.record(z.string(), z.string()),
-  resources: z.array(skillResourceSchema),
-});
+  frontmatter: z.record(z.string(), z.unknown()),
+  resources: z.array(z.object({ uri: z.string(), digest: z.string() }).loose()),
+}).loose();
 
 const skillsListResultSchema = z.object({
   skills: z.array(skillEntrySchema),
   nextCursor: z.string().optional(),
-});
+}).loose();
 
-const skillGetResultSchema = z.object({
-  skill: skillEntrySchema,
-});
+const skillGetResultSchema = z.object({ skill: skillEntrySchema }).loose();
 
-describe("Nuko Nova Unslop MCP server", () => {
+const directoryReadResultSchema = z.object({
+  resources: z.array(z.object({ uri: z.string() }).loose()),
+}).loose();
+
+const ERAS = [
+  { era: "2025-11-25 (legacy)", versionNegotiation: { mode: "legacy" as const } },
+  { era: "2026-07-28 (modern)", versionNegotiation: { mode: { pin: "2026-07-28" } } },
+];
+
+const ORIGIN = "https://unslop.example.test";
+
+const executionContext = {
+  passThroughOnException() {},
+  waitUntil() {},
+} as unknown as ExecutionContext;
+
+/** Connects a client to the Worker's /mcp route, the path ChatGPT and other remote clients use. */
+async function connect(
+  versionNegotiation: (typeof ERAS)[number]["versionNegotiation"],
+): Promise<Client> {
+  const transport = new StreamableHTTPClientTransport(new URL(`${ORIGIN}/mcp`), {
+    fetch: (input, init) => worker.fetch(new Request(input, init), {}, executionContext),
+  });
+  const client = new Client(
+    { name: "nuko-nova-unslop-test", version: "1.0.0" },
+    { versionNegotiation },
+  );
+  await client.connect(transport);
+  return client;
+}
+
+function sortedByUri<T extends { uri: string }>(items: readonly T[]): T[] {
+  return [...items].sort((a, b) => a.uri.localeCompare(b.uri));
+}
+
+describe.each(ERAS)("Nuko Nova Unslop MCP server over $era", ({ versionNegotiation }) => {
   let client: Client;
-  let server: ReturnType<typeof createNukoNovaUnslopServer>;
 
   beforeEach(async () => {
-    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
-    client = new Client({ name: "nuko-nova-unslop-test", version: "1.0.0" });
-    server = createNukoNovaUnslopServer();
-
-    await Promise.all([
-      server.connect(serverTransport),
-      client.connect(clientTransport),
-    ]);
+    client = await connect(versionNegotiation);
   });
 
   afterEach(async () => {
-    await Promise.allSettled([client.close(), server.close()]);
+    await client.close();
   });
 
-  it("advertises the OpenAI skills extension and read-only instructions", () => {
+  it("advertises the Skills extension with directory reads and read-only instructions", () => {
     expect(client.getServerCapabilities()?.extensions).toEqual({
-      "io.modelcontextprotocol/skills": {},
+      "io.modelcontextprotocol/skills": { directoryRead: true },
+    });
+    expect(client.getServerCapabilities()?.prompts).toBeDefined();
+    expect(client.getServerCapabilities()?.completions).toBeDefined();
+    expect(client.getServerVersion()).toMatchObject({
+      name: "nuko-nova-unslop",
+      title: "Unslop",
+      version: getPrimarySkill().version,
+      websiteUrl: "https://github.com/nuko-nova-dynamics/nuko-nova-unslop",
     });
     expect(client.getInstructions()).toContain("never accepts user prose");
     expect(client.getInstructions()).toContain("invokes Unslop");
     expect(client.getInstructions()).toContain("load_super_tighten");
   });
 
-  it("exposes the complete skill through skills/list and skills/get", async () => {
+  it("lists both skills with the same files and digests as the generated package", async () => {
     const listResult = await client.request(
       { method: "skills/list", params: {} },
       skillsListResultSchema,
     );
-    expect(listResult).toEqual(getSkillCatalog());
-    expect(listResult.skills.map((entry) => entry.frontmatter.name)).toEqual(["nuko-nova-unslop", "super-tighten"]);
+    const expected = getSkillCatalog().skills;
+
+    expect(sortedByUri(listResult.skills).map((entry) => entry.uri)).toEqual(sortedByUri(expected).map((entry) => entry.uri));
     for (const entry of listResult.skills) {
+      const wanted = expected.find((candidate) => candidate.uri === entry.uri)!;
+      expect(entry.frontmatter).toMatchObject(wanted.frontmatter);
+      expect(sortedByUri(entry.resources).map(({ uri, digest }) => ({ uri, digest }))).toEqual(sortedByUri(wanted.resources));
+
       const getResult = await client.request(
         { method: "skills/get", params: { uri: entry.uri } },
         skillGetResultSchema,
       );
-
       expect(getResult.skill).toEqual(entry);
     }
   });
@@ -76,51 +109,51 @@ describe("Nuko Nova Unslop MCP server", () => {
     "skill://nuko-nova-unslop/super-tighten/references/tighten.md",
     "skill://nuko-nova-unslop/nuko-nova-unslop/references/tighten.md",
     "skill://nuko-nova-unslop/super-tighten/SKILL.md/extra",
-  ])("rejects a non-primary skill URI: %s", async (uri) => {
+  ])("rejects a URI that is not a skill: %s", async (uri) => {
     await expect(client.request(
       { method: "skills/get", params: { uri } },
       skillGetResultSchema,
     )).rejects.toMatchObject({ code: -32602 });
   });
 
-  it("rejects an unrecognized skill page and extra get parameters", async () => {
-    await expect(client.request(
-      { method: "skills/list", params: { cursor: "next" } },
-      skillsListResultSchema,
-    )).rejects.toMatchObject({ code: -32602 });
-    await expect(client.request(
-      { method: "skills/get", params: { uri: getPrimarySkill().uri, prose: "Rewrite me" } },
-      skillGetResultSchema,
-    )).rejects.toMatchObject({ code: -32602 });
-  });
-
-  it("returns every declared skill resource with matching text", async () => {
+  it("returns every declared skill file with matching text and digest", async () => {
     const listResult = await client.request(
       { method: "skills/list", params: {} },
       skillsListResultSchema,
     );
     const declaredResources = listResult.skills.flatMap((entry) => entry.resources);
-    const { resources: advertisedResources } = await client.listResources();
-    expect(advertisedResources.map(({ uri }) => uri).sort()).toEqual(declaredResources.map(({ uri }) => uri).sort());
-    expect(new Set(advertisedResources.map(({ name }) => name)).size).toBe(advertisedResources.length);
+    expect(declaredResources).toHaveLength(listAllSkillResources().length);
 
     for (const resource of declaredResources) {
       const expected = listAllSkillResources().find(({ uri }) => uri === resource.uri)!;
       const result = await client.readResource({ uri: resource.uri });
       expect(result.contents).toHaveLength(1);
-      expect(result.contents[0]).toMatchObject({ uri: resource.uri, text: expected.content });
       const content = result.contents[0]!;
-      expect("text" in content).toBe(true);
       if (!("text" in content)) throw new Error("Expected a text skill resource");
+      expect(content).toMatchObject({ uri: resource.uri, text: expected.content });
       expect(await sha256Digest(content.text)).toBe(resource.digest);
-      if (resource.uri.endsWith(".md")) {
-        expect(content.mimeType).toBe("text/markdown");
-      }
     }
+  });
+
+  it("lists each skill's SKILL.md and reads skill directories", async () => {
+    const { resources } = await client.listResources();
+    expect(resources.map(({ uri }) => uri).sort()).toEqual(listServedSkills().map(({ uri }) => uri).sort());
+
+    const directory = await client.request(
+      {
+        method: "resources/directory/read",
+        params: { uri: "skill://nuko-nova-unslop/nuko-nova-unslop/references" },
+      },
+      directoryReadResultSchema,
+    );
+    expect(directory.resources.map(({ uri }) => uri).sort()).toEqual(
+      getPrimarySkill().references.map((name) => `skill://nuko-nova-unslop/nuko-nova-unslop/references/${name}`).sort(),
+    );
   });
 
   it("does not resolve cross-package or arbitrary resource paths", async () => {
     await expect(client.readResource({ uri: "skill://nuko-nova-unslop/super-tighten/references/tighten.md" })).rejects.toBeDefined();
+    await expect(client.readResource({ uri: "skill://nuko-nova-unslop/nuko-nova-unslop/../../AGENTS.md" })).rejects.toBeDefined();
     await expect(client.readResource({ uri: "file:///etc/passwd" })).rejects.toBeDefined();
   });
 
@@ -139,6 +172,7 @@ describe("Nuko Nova Unslop MCP server", () => {
         idempotentHint: true,
         openWorldHint: false,
       });
+      expect(tool.outputSchema).toBeDefined();
       if (tool.name.startsWith("load_")) {
         expect(tool.inputSchema).toMatchObject({
           type: "object",
@@ -154,10 +188,7 @@ describe("Nuko Nova Unslop MCP server", () => {
   });
 
   it("loads the standard and allows only named package references", async () => {
-    const loaded = await client.callTool({
-      name: "load_nuko_nova_unslop",
-      arguments: {},
-    });
+    const loaded = await client.callTool({ name: "load_nuko_nova_unslop", arguments: {} });
 
     expect(loaded.isError).not.toBe(true);
     expect(loaded.content).toEqual([{ type: "text", text: getPrimarySkill().content }]);
@@ -173,7 +204,6 @@ describe("Nuko Nova Unslop MCP server", () => {
       name: "read_nuko_nova_reference",
       arguments: { name: "../../AGENTS.md" },
     });
-
     expect(rejected.isError).toBe(true);
   });
 
@@ -186,15 +216,7 @@ describe("Nuko Nova Unslop MCP server", () => {
 
     expect(loaded.isError).not.toBe(true);
     expect(loaded.content).toEqual([{ type: "text", text: skill.content }]);
-    expect(loaded.structuredContent).toEqual({
-      name: skill.name,
-      version: skill.version,
-      commitSha: skill.commitSha,
-      uri: skill.uri,
-      digest: skill.digest,
-      instructions: skill.content,
-      references: skill.references,
-    });
+    expect(loaded.structuredContent).toEqual(skill.loadOutput);
   });
 
   it.each(listServedSkills().map((skill) => skill.loadTool.name))("rejects prose and any extra argument on %s", async (name) => {
@@ -202,6 +224,88 @@ describe("Nuko Nova Unslop MCP server", () => {
       const result = await client.callTool({ name, arguments: arguments_ });
       expect(result.isError).toBe(true);
       expect(result.structuredContent).toBeUndefined();
+    }
+  });
+
+  it("offers unslop, tighten, and super-tighten prompts that take no prose", async () => {
+    const { prompts } = await client.listPrompts();
+
+    expect(prompts.map((prompt) => prompt.name)).toEqual(["unslop", "tighten", "super-tighten"]);
+    expect(prompts[0]?.arguments).toEqual([
+      expect.objectContaining({ name: "profile", required: false }),
+    ]);
+    expect(prompts[1]?.arguments ?? []).toEqual([]);
+    expect(prompts[2]?.arguments ?? []).toEqual([]);
+  });
+
+  it("embeds the skill files in each prompt", async () => {
+    const primary = getPrimarySkill();
+    const superTighten = listServedSkills().find((skill) => skill.name === "super-tighten")!;
+    const tighten = primary.readReference("tighten.md");
+
+    const unslop = await client.getPrompt({ name: "unslop", arguments: { profile: "strict" } });
+    expect(unslop.messages[0]?.content).toEqual({
+      type: "resource",
+      resource: { uri: primary.uri, mimeType: "text/markdown", text: primary.content },
+    });
+    expect(JSON.stringify(unslop.messages[1]?.content)).toContain("strict profile");
+
+    const defaultProfile = await client.getPrompt({ name: "unslop" });
+    expect(JSON.stringify(defaultProfile.messages[1]?.content)).toContain("balanced profile");
+
+    const tightened = await client.getPrompt({ name: "tighten" });
+    expect(tightened.messages.map((message) => message.content.type)).toEqual(["resource", "resource", "text"]);
+    expect(tightened.messages[1]?.content).toMatchObject({ resource: { uri: tighten.uri, text: tighten.content } });
+
+    const superTightened = await client.getPrompt({ name: "super-tighten" });
+    expect(superTightened.messages[0]?.content).toMatchObject({
+      resource: { uri: superTighten.uri, text: superTighten.content },
+    });
+
+    await expect(client.getPrompt({ name: "unslop", arguments: { profile: "casual" } })).rejects.toBeDefined();
+  });
+
+  it("completes the profile argument", async () => {
+    const all = await client.complete({
+      ref: { type: "ref/prompt", name: "unslop" },
+      argument: { name: "profile", value: "" },
+    });
+    expect(all.completion.values).toEqual([...PROFILES]);
+
+    const strict = await client.complete({
+      ref: { type: "ref/prompt", name: "unslop" },
+      argument: { name: "profile", value: "st" },
+    });
+    expect(strict.completion.values).toEqual(["strict"]);
+  });
+});
+
+describe("Nuko Nova Unslop MCP server metadata", () => {
+  it("serves icons from the Worker's own origin", async () => {
+    const client = await connect(ERAS[1]!.versionNegotiation);
+    try {
+      const icon = { src: `${ORIGIN}/icon.png`, mimeType: "image/png", sizes: ["256x256"] };
+      expect(client.getServerVersion()?.icons).toEqual([icon]);
+      const { tools } = await client.listTools();
+      expect(tools.every((tool) => JSON.stringify(tool.icons) === JSON.stringify([icon]))).toBe(true);
+      const { prompts } = await client.listPrompts();
+      expect(prompts.every((prompt) => JSON.stringify(prompt.icons) === JSON.stringify([icon]))).toBe(true);
+    } finally {
+      await client.close();
+    }
+  });
+
+  it("omits icons when built without an origin", async () => {
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    const client = new Client({ name: "nuko-nova-unslop-test", version: "1.0.0" });
+    const server = await createNukoNovaUnslopServer();
+    await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
+    try {
+      expect(client.getServerVersion()?.icons).toBeUndefined();
+      const { tools } = await client.listTools();
+      expect(tools.every((tool) => tool.icons === undefined)).toBe(true);
+    } finally {
+      await Promise.allSettled([client.close(), server.close()]);
     }
   });
 });

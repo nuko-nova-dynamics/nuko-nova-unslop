@@ -168,3 +168,24 @@ export function listAllSkillResources(): SkillResource[] {
 export function getSkillCatalog(): { skills: SkillCatalogEntry[] } {
   return { skills: listServedSkills().map((skill) => skill.catalogEntry) };
 }
+
+/** URI prefix shared by every served file: `skill://<prefix>/<skill>/<path>`. */
+export const SKILL_URI_PREFIX = "nuko-nova-unslop";
+
+/**
+ * Every packaged file keyed by `<skill>/<path>`, the layout the SDK's skill
+ * catalog reads. With {@link SKILL_URI_PREFIX} it reproduces the generated URIs.
+ */
+export function skillFileRecord(): Record<string, string> {
+  const record: Record<string, string> = {};
+  for (const skill of listServedSkills()) {
+    for (const resource of skill.resources) {
+      const expectedUri = `skill://${SKILL_URI_PREFIX}/${skill.name}/${resource.path}`;
+      if (resource.uri !== expectedUri) {
+        throw new Error(`Unexpected skill resource URI: ${resource.uri}`);
+      }
+      record[`${skill.name}/${resource.path}`] = resource.content;
+    }
+  }
+  return record;
+}

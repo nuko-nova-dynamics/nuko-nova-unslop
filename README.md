@@ -58,9 +58,15 @@ For development, run `pnpm install --frozen-lockfile` and `pnpm check`. See [CON
 
 The Cloudflare Worker in `apps/mcp` serves a read-only doorway to the packaged skills. It runs no model, performs no rewrites, and accepts no user prose.
 
+It speaks MCP `2026-07-28`, the stateless revision with no handshake, and still answers 2025-era clients such as ChatGPT through the SDK's stateless fallback. Both versions get the same tools, prompts, and skills.
+
 - `load_nuko_nova_unslop` returns `skills/nuko-nova-unslop/SKILL.md`, version, commit SHA, and supporting reference names; `read_nuko_nova_reference` reads one named reference file (such as `tighten.md`).
 - `load_super_tighten` returns the standalone `skills/super-tighten/SKILL.md` in one call.
-- OpenAI's MCP skill-import extension exposes `skills/list` (catalog and SHA-256 digests for all packaged files), `skills/get` (exact catalog entry for any served skill URI, including `nuko-nova-unslop` and `super-tighten`), and `resources/read` (`skill://` URIs).
+- The `unslop`, `tighten`, and `super-tighten` prompts embed the same skill files for clients that offer prompts as commands. `unslop` takes an optional `profile` (`balanced`, `strict`, or `nuko-nova`) with argument completion. No prompt accepts prose.
+- The official Skills extension (`io.modelcontextprotocol/skills`, SEP-2640), which ChatGPT's skill import uses, exposes `skills/list` and `skills/get` (each skill's frontmatter and a SHA-256 digest for every file), `resources/read` for `skill://` URIs, and `resources/directory/read` for skill folders.
+- On `2026-07-28`, list and read results tell clients and shared caches they may reuse them for one hour; every result names the server.
+- The server, its tools, and its prompts carry the Unslop icon, served at `/icon.png`. `/health` reports the skill version, source commit, and supported protocol versions.
+- A Server Card (SEP-2127) at `/mcp/server-card`, listed in `/.well-known/ai-catalog.json`, lets clients and registries find the endpoint and its protocol versions before they connect.
 
 Only files inside `skills/nuko-nova-unslop` and `skills/super-tighten` are embedded. Private transcripts, local paths, credentials, and automation data stay outside the package boundary.
 
@@ -99,7 +105,7 @@ A local commit is not a release until it is pushed, tagged, pinned by full SHA i
 ```bash
 python3 scripts/render_marketplace_entries.py \
   --sha <40-character-release-commit> \
-  --ref nuko-nova-unslop-marketplace-v0.11.0
+  --ref nuko-nova-unslop-marketplace-v0.12.0
 ```
 
 ## License
