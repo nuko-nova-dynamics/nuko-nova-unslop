@@ -293,13 +293,114 @@ def _code_block_spans(text: str) -> tuple[list[Span], list[Span]]:
     return fenced, indented
 
 
+def _merge_spans(spans: Iterable[Span]) -> list[Span]:
+    """Return sorted, non-overlapping spans."""
+    ordered = sorted(span for span in spans if span[0] < span[1])
+    if not ordered:
+        return []
+    merged = [ordered[0]]
+    for start, end in ordered[1:]:
+        prev_start, prev_end = merged[-1]
+        if start <= prev_end:
+            merged[-1] = (prev_start, max(prev_end, end))
+        else:
+            merged.append((start, end))
+    return merged
+
+
+def _preceding_backslashes(text: str, index: int) -> int:
+    """Count consecutive backslashes immediately preceding ``index``."""
+    count = 0
+    cursor = index - 1
+    while cursor >= 0 and text[cursor] == "\\":
+        count += 1
+        cursor -= 1
+    return count
+
+
 def _inline_code_spans(text: str, block_code: list[Span]) -> list[Span]:
-    """Return one-line inline code spans that open outside block code."""
-    return [
-        match.span()
-        for match in INLINE_CODE_RE.finditer(text)
-        if not any(start <= match.start() < end for start, end in block_code)
-    ]
+    """Return CommonMark-style inline code spans outside block code.
+
+    Supports multi-backtick delimiters, escaped backticks outside code spans,
+    and single-paragraph multi-line spans without crossing blank lines or
+    entering block code.
+    """
+    blocked = _merge_spans(block_code)
+    spans: list[Span] = []
+    length = len(text)
+    index = 0
+    block_idx = 0
+
+    while index < length:
+        while block_idx < len(blocked) and blocked[block_idx][1] <= index:
+            block_idx += 1
+        if block_idx < len(blocked) and blocked[block_idx][0] <= index < blocked[block_idx][1]:
+            index = blocked[block_idx][1]
+            continue
+
+        char = text[index]
+        if char == "\\" and index + 1 < length and text[index + 1] in ("\\", "`"):
+            index += 2
+            continue
+        if char != "`":
+            index += 1
+            continue
+
+        opener_start = index
+        opener_end = index
+        while opener_end < length and text[opener_end] == "`":
+            opener_end += 1
+        delimiter_len = opener_end - opener_start
+
+        cursor = opener_end
+        local_block = block_idx
+        matched_end: int | None = None
+        while cursor < length:
+            while local_block < len(blocked) and blocked[local_block][1] <= cursor:
+                local_block += 1
+            if local_block < len(blocked) and blocked[local_block][0] <= cursor < blocked[local_block][1]:
+                break
+
+            if text[cursor] == "`":
+                run_end = cursor
+                while run_end < length and text[run_end] == "`":
+                    run_end += 1
+                if run_end - cursor == delimiter_len:
+                    matched_end = run_end
+                    break
+                cursor = run_end
+                continue
+
+            if text[cursor] == "\n":
+                probe = cursor + 1
+                while probe < length and text[probe] in " \t":
+                    probe += 1
+                if probe < length and text[probe] in "\r\n":
+                    break
+            cursor += 1
+
+        if matched_end is not None:
+            spans.append((opener_start, matched_end))
+            index = matched_end
+        else:
+            index = opener_end
+
+    return spans
+
+
+def inline_code_content(text: str, span: Span) -> str:
+    """Return the CommonMark-decoded inner content of one inline code span."""
+    raw = text[span[0] : span[1]]
+    delimiter_len = 0
+    while delimiter_len < len(raw) and raw[delimiter_len] == "`":
+        delimiter_len += 1
+    if delimiter_len == 0 or len(raw) < 2 * delimiter_len:
+        return raw
+    inner = raw[delimiter_len:-delimiter_len]
+    inner = inner.replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
+    if len(inner) >= 2 and inner[0] == " " and inner[-1] == " " and inner.strip(" "):
+        inner = inner[1:-1]
+    return inner
 
 
 CanonicalTable = tuple[tuple[str, ...], ...]
@@ -328,6 +429,8 @@ RAW_HTML_BLOCK_RE = re.compile(
 RAW_HTML_CLOSED_RE = re.compile(
     r"^<(script|pre|style|textarea)(?:[ \t]+|>|$)", re.IGNORECASE
 )
+URL_SCHEME_RE = re.compile(r"https?://", re.IGNORECASE)
+HTML_ENTITY_SUFFIX_RE = re.compile(r"&(?:[A-Za-z][A-Za-z0-9]+|#\d+|#[xX][0-9A-Fa-f]+);$")
 
 
 def _strip_table_indentation(line: str) -> str | None:
@@ -355,12 +458,7 @@ def _split_table_cells(line: str) -> tuple[str, ...] | None:
     for index, character in enumerate(content):
         if character != "|":
             continue
-        backslashes = 0
-        cursor = index - 1
-        while cursor >= 0 and content[cursor] == "\\":
-            backslashes += 1
-            cursor -= 1
-        if backslashes % 2 == 0:
+        if _preceding_backslashes(content, index) % 2 == 0:
             separators.append(index)
 
     if not separators:
@@ -396,7 +494,7 @@ def _delimiter_alignment(cell: str) -> str | None:
 
 
 def _html_comment_spans(text: str, excluded: list[Span]) -> list[Span]:
-    """Return HTML comment spans whose opener lies outside excluded spans."""
+    """Return HTML comment spans whose unescaped opener lies outside excluded spans."""
     spans: list[tuple[int, int]] = []
     cursor = 0
     while True:
@@ -410,6 +508,9 @@ def _html_comment_spans(text: str, excluded: list[Span]) -> list[Span]:
         if containing_end is not None:
             cursor = containing_end
             continue
+        if _preceding_backslashes(text, start) % 2 == 1:
+            cursor = start + 4
+            continue
         closing = text.find("-->", start + 4)
         end = len(text) if closing < 0 else closing + 3
         spans.append((start, end))
@@ -417,45 +518,316 @@ def _html_comment_spans(text: str, excluded: list[Span]) -> list[Span]:
     return spans
 
 
-def _raw_html_block_spans(text: str, excluded: list[Span]) -> list[Span]:
-    """Return common raw HTML block spans, which end at the next blank line."""
-    spans: list[tuple[int, int]] = []
+def _raw_html_block_spans(
+    text: str, excluded: list[Span]
+) -> tuple[list[Span], list[Span]]:
+    """Return all raw HTML blocks and code-like closed HTML blocks separately.
+
+    Blocks respect their opening quote/list container path so a quote-blank
+    line (``>``) or container exit closes the raw HTML block cleanly.
+    """
+    all_spans: list[tuple[int, int]] = []
+    closed_spans: list[tuple[int, int]] = []
+    walker = _ContainerWalker()
     lines = text.splitlines(keepends=True)
     offset = 0
-    opening: tuple[int, str | None] | None = None
+    opening: tuple[int, str | None, ContainerPath] | None = None
+
     for line in lines:
         line_start = offset
         offset += len(line)
         physical = line.rstrip("\r\n")
+        if line_start == 0:
+            physical = physical.removeprefix("\ufeff")
+
         if opening is not None:
-            start, closing_tag = opening
-            if closing_tag is not None and re.search(
-                rf"</{re.escape(closing_tag)}[ \t]*>", physical, re.IGNORECASE
-            ):
-                spans.append((start, offset))
+            start, closing_tag, opening_path = opening
+            stripped = _strip_container_path(physical, opening_path)
+            if stripped is None:
+                all_spans.append((start, line_start))
+                if closing_tag is not None:
+                    closed_spans.append((start, line_start))
                 opening = None
-            elif closing_tag is None and not physical.strip():
-                spans.append((start, line_start))
-                opening = None
-            continue
+            else:
+                inner_content = stripped[0]
+                if closing_tag is not None and re.search(
+                    rf"</{re.escape(closing_tag)}[ \t]*>", inner_content, re.IGNORECASE
+                ):
+                    all_spans.append((start, offset))
+                    closed_spans.append((start, offset))
+                    opening = None
+                elif closing_tag is None and not inner_content.strip():
+                    all_spans.append((start, line_start))
+                    opening = None
+                continue
+
         if any(start <= line_start < end for start, end in excluded):
             continue
-        content = _strip_table_indentation(_peel_direct_containers(physical)[0])
-        if content is None:
+        content, container_path, _ = walker.view(physical)
+        stripped_content = _strip_table_indentation(content)
+        if stripped_content is None:
             continue
-        closed_match = RAW_HTML_CLOSED_RE.match(content)
+        closed_match = RAW_HTML_CLOSED_RE.match(stripped_content)
         if closed_match:
             closing_tag = closed_match.group(1).lower()
             if re.search(
-                rf"</{re.escape(closing_tag)}[ \t]*>", content, re.IGNORECASE
+                rf"</{re.escape(closing_tag)}[ \t]*>", stripped_content, re.IGNORECASE
             ):
-                spans.append((line_start, offset))
+                all_spans.append((line_start, offset))
+                closed_spans.append((line_start, offset))
             else:
-                opening = (line_start, closing_tag)
-        elif RAW_HTML_BLOCK_RE.match(content):
-            opening = (line_start, None)
+                opening = (line_start, closing_tag, container_path)
+        elif RAW_HTML_BLOCK_RE.match(stripped_content):
+            opening = (line_start, None, container_path)
+
     if opening is not None:
-        spans.append((opening[0], len(text)))
+        all_spans.append((opening[0], len(text)))
+        if opening[1] is not None:
+            closed_spans.append((opening[0], len(text)))
+    return all_spans, closed_spans
+
+
+def _math_block_spans(text: str, excluded: list[Span]) -> list[Span]:
+    """Return display math spans (``$$...$$``) outside excluded structures.
+
+    Bare single-``$`` spans are never matched so currency pairs stay visible.
+    Unclosed ``$$`` lines do not swallow the rest of the document.
+    """
+    blocked = _merge_spans(excluded)
+    spans: list[Span] = []
+    lines = text.splitlines(keepends=True)
+    line_starts: list[int] = []
+    offset = 0
+    for line in lines:
+        line_starts.append(offset)
+        offset += len(line)
+
+    walker = _ContainerWalker()
+    index = 0
+    while index < len(lines):
+        line_start = line_starts[index]
+        line_end = line_starts[index + 1] if index + 1 < len(lines) else len(text)
+        if any(start <= line_start < end for start, end in blocked):
+            index += 1
+            continue
+
+        physical = lines[index].rstrip("\r\n")
+        if line_start == 0:
+            physical = physical.removeprefix("\ufeff")
+        content, container_path, _ = walker.view(physical)
+        stripped = _strip_table_indentation(content)
+
+        # Case 1: standalone fenced display math line `$$`.
+        if stripped is not None and stripped.strip(" \t") == "$$":
+            close_index: int | None = None
+            probe = index + 1
+            while probe < len(lines):
+                probe_start = line_starts[probe]
+                if any(start <= probe_start < end for start, end in blocked):
+                    break
+                probe_physical = lines[probe].rstrip("\r\n")
+                probe_stripped = _strip_container_path(probe_physical, container_path)
+                if probe_stripped is None:
+                    break
+                probe_content = _strip_table_indentation(probe_stripped[0])
+                if probe_content is not None and probe_content.strip(" \t") == "$$":
+                    close_index = probe
+                    break
+                probe += 1
+            if close_index is not None:
+                close_end = (
+                    line_starts[close_index + 1]
+                    if close_index + 1 < len(lines)
+                    else len(text)
+                )
+                spans.append((line_start, close_end))
+                index = close_index + 1
+                continue
+
+        # Case 2: inline/single-line display math `$$...$$` on this line.
+        cursor = line_start
+        while cursor < line_end:
+            pos = text.find("$$", cursor, line_end)
+            if pos < 0:
+                break
+            if (
+                any(start <= pos < end for start, end in blocked)
+                or _preceding_backslashes(text, pos) % 2 == 1
+                or (pos > line_start and text[pos - 1] == "$")
+                or (pos + 2 < line_end and text[pos + 2] == "$")
+            ):
+                cursor = pos + 2
+                continue
+            close_pos = pos + 2
+            found_close: int | None = None
+            while close_pos < line_end:
+                candidate = text.find("$$", close_pos, line_end)
+                if candidate < 0:
+                    break
+                if (
+                    any(start <= candidate < end for start, end in blocked)
+                    or _preceding_backslashes(text, candidate) % 2 == 1
+                    or (candidate > pos + 2 and text[candidate - 1] == "$")
+                    or (candidate + 2 < line_end and text[candidate + 2] == "$")
+                ):
+                    close_pos = candidate + 2
+                    continue
+                if candidate > pos + 2:
+                    found_close = candidate + 2
+                break
+            if found_close is not None:
+                spans.append((pos, found_close))
+                cursor = found_close
+            else:
+                cursor = pos + 2
+
+        index += 1
+
+    return _merge_spans(spans)
+
+
+def link_target_spans(text: str) -> list[Span]:
+    """Return inner target spans of Markdown inline links with balanced parentheses.
+
+    Callers should pass text whose code and comments are already masked so
+    code samples containing ``](`` never match.
+    """
+    spans: list[Span] = []
+    length = len(text)
+    cursor = 0
+
+    while cursor < length:
+        pos = text.find("](", cursor)
+        if pos < 0:
+            break
+        line_start = text.rfind("\n", 0, pos) + 1
+        if "[" not in text[line_start:pos]:
+            cursor = pos + 2
+            continue
+
+        inner_start = pos + 2
+        index = inner_start
+        while index < length and text[index] in " \t":
+            index += 1
+
+        if index < length and text[index] == "<":
+            index += 1
+            while index < length and text[index] not in ">\r\n<":
+                if text[index] == "\\" and index + 1 < length:
+                    index += 2
+                    continue
+                index += 1
+            if index >= length or text[index] != ">":
+                cursor = pos + 2
+                continue
+            index += 1
+            while index < length and text[index] not in ")\r\n":
+                if text[index] in "\"'" and text[index - 1] in " \t":
+                    quote = text[index]
+                    index += 1
+                    while index < length and text[index] not in f"{quote}\r\n":
+                        if text[index] == "\\" and index + 1 < length:
+                            index += 2
+                            continue
+                        index += 1
+                    if index < length and text[index] == quote:
+                        index += 1
+                    continue
+                index += 1
+            if index < length and text[index] == ")" and index > inner_start:
+                spans.append((inner_start, index))
+                cursor = index + 1
+                continue
+            cursor = pos + 2
+            continue
+
+        depth = 0
+        closed_at: int | None = None
+        while index < length:
+            char = text[index]
+            if char in "\r\n":
+                break
+            if char == "\\" and index + 1 < length:
+                index += 2
+                continue
+            if char in "\"'" and index > inner_start and text[index - 1] in " \t":
+                quote = char
+                index += 1
+                while index < length and text[index] not in f"{quote}\r\n":
+                    if text[index] == "\\" and index + 1 < length:
+                        index += 2
+                        continue
+                    index += 1
+                if index < length and text[index] == quote:
+                    index += 1
+                continue
+            if char == "(":
+                depth += 1
+                index += 1
+                continue
+            if char == ")":
+                if depth == 0:
+                    closed_at = index
+                    break
+                depth -= 1
+                index += 1
+                continue
+            index += 1
+
+        if closed_at is not None and closed_at > inner_start:
+            spans.append((inner_start, closed_at))
+            cursor = closed_at + 1
+        else:
+            cursor = pos + 2
+
+    return spans
+
+
+def url_spans(text: str) -> list[Span]:
+    """Return HTTP(S) URL spans with balanced parentheses and clean punctuation stops."""
+    spans: list[Span] = []
+    length = len(text)
+    cursor = 0
+
+    while cursor < length:
+        match = URL_SCHEME_RE.search(text, cursor)
+        if match is None:
+            break
+        start = match.start()
+        index = match.end()
+        open_parens = 0
+
+        while index < length:
+            char = text[index]
+            if char in " \t\r\n<>[]\"'":
+                break
+            if char == "(":
+                open_parens += 1
+                index += 1
+                continue
+            if char == ")":
+                if open_parens > 0:
+                    open_parens -= 1
+                    index += 1
+                    continue
+                break
+            index += 1
+
+        end = index
+        while end > start:
+            tail = text[end - 1]
+            if tail in ".,:!":
+                end -= 1
+                continue
+            if tail == ";" and not HTML_ENTITY_SUFFIX_RE.search(text[start:end]):
+                end -= 1
+                continue
+            break
+
+        if end > match.end():
+            spans.append((start, end))
+        cursor = max(index, match.end())
+
     return spans
 
 
@@ -579,6 +951,8 @@ class SourceStructure:
     html_comments: tuple[Span, ...]
     html_blocks: tuple[Span, ...]
     tables: tuple[TableSpan, ...]
+    closed_html_blocks: tuple[Span, ...] = ()
+    math_blocks: tuple[Span, ...] = ()
 
 
 def source_structure(text: str) -> SourceStructure:
@@ -587,8 +961,13 @@ def source_structure(text: str) -> SourceStructure:
     block_code = [*fenced, *indented]
     inline = _inline_code_spans(text, block_code)
     comments = _html_comment_spans(text, [*block_code, *inline])
-    html_blocks = _raw_html_block_spans(text, [*block_code, *comments])
-    tables = _markdown_table_spans(text, [*fenced, *comments, *html_blocks])
+    html_blocks, closed_html_blocks = _raw_html_block_spans(text, [*block_code, *comments])
+    math_blocks = _math_block_spans(
+        text, [*block_code, *inline, *comments, *html_blocks]
+    )
+    tables = _markdown_table_spans(
+        text, [*fenced, *comments, *html_blocks, *math_blocks]
+    )
     return SourceStructure(
         fenced_code=tuple(fenced),
         indented_code=tuple(indented),
@@ -596,6 +975,8 @@ def source_structure(text: str) -> SourceStructure:
         html_comments=tuple(comments),
         html_blocks=tuple(html_blocks),
         tables=tuple(tables),
+        closed_html_blocks=tuple(closed_html_blocks),
+        math_blocks=tuple(math_blocks),
     )
 
 
