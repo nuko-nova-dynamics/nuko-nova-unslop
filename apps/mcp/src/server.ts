@@ -117,7 +117,7 @@ export function createNukoNovaUnslopServer(): McpServer {
         },
       },
       instructions:
-        "When the user invokes Unslop or requests the Nuko Nova Unslop writing standard, call load_nuko_nova_unslop before drafting. Read a named reference only when the loaded skill routes to it. When the user invokes Super Tighten or super-tighten, call load_super_tighten for its complete standalone instructions. This server is read-only and never accepts user prose.",
+        "When the user invokes Unslop or requests the Nuko Nova Unslop writing standard, call load_nuko_nova_unslop before drafting. Read a named reference only when the loaded skill routes to it (for Tighten mode, read tighten.md after loading the canonical skill). When the user invokes Super Tighten or super-tighten, call load_super_tighten for its complete standalone instructions. This server is read-only and never accepts user prose.",
     },
   );
 

@@ -4,7 +4,7 @@ Nuko Nova Unslop is an original, human-directed synthesis published by Nuko Nova
 
 ## Local source
 
-The local `/Users/judiazm/Projects/no-ai-copy` corpus supplied Nuko Nova and Miami Web AI preferences derived from real editing sessions. Those preferences include reader-outcome framing, resistance to via-negativa value propositions, avoidance of manufactured triplets and contrastive countdowns, direct calls to action, and specific language over vague promotion.
+The owner's local `no-ai-copy` corpus supplied Nuko Nova and Miami Web AI preferences derived from real editing sessions. Those preferences include reader-outcome framing, resistance to via-negativa value propositions, avoidance of manufactured triplets and contrastive countdowns, direct calls to action, and specific language over vague promotion.
 
 The owner also directed the standing product target as human writing with no slop or cringe. The public rule generalizes that correction into observable checks for voice ownership, emotional proportion, audience relationship, and substance. It does not publish private conversation text.
 

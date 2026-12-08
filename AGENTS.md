@@ -1,6 +1,6 @@
 # Repository guidance
 
-This repository contains one shared writing skill packaged for Codex and Claude Code.
+This repository packages the Nuko Nova Unslop writing standard (`nuko-nova-unslop`, `unslop`, `tighten`, and standalone `super-tighten`) for Codex, Claude Code, and ChatGPT MCP.
 
 ## Source of truth
 
@@ -38,10 +38,10 @@ Run these before committing:
 
 ```bash
 pnpm check
-python3 /Users/judiazm/.codex/skills/.system/skill-creator/scripts/quick_validate.py skills/nuko-nova-unslop
-python3 /Users/judiazm/.codex/skills/.system/skill-creator/scripts/quick_validate.py skills/unslop
-python3 /Users/judiazm/.codex/skills/.system/skill-creator/scripts/quick_validate.py skills/tighten
-python3 /Users/judiazm/.codex/skills/.system/skill-creator/scripts/quick_validate.py skills/super-tighten
+python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-creator/scripts/quick_validate.py" skills/nuko-nova-unslop
+python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-creator/scripts/quick_validate.py" skills/unslop
+python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-creator/scripts/quick_validate.py" skills/tighten
+python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-creator/scripts/quick_validate.py" skills/super-tighten
 ```
 
 `pnpm check` runs the portable bundle, Python, and MCP checks and is also the CI entry point. `tests/validate_bundle.py` is the required repository-owned plugin validator; it checks both client manifests, shipped resources, invocation metadata, and hook-free packaging. Install workspace dependencies with `pnpm install --frozen-lockfile` first. The skill creator checks above depend on the local Codex installation and remain separate.

@@ -6,7 +6,7 @@ Do not submit generic word bans, scraped private writing, or large third-party p
 
 ## Plugin blueprint
 
-Keep one writing contract in `skills/nuko-nova-unslop/SKILL.md`. The `unslop` alias routes to it, and `tighten` adds its explicit second pass after the canonical workflow. Supporting references explain the rules in detail. Use [CONTEXT.md](CONTEXT.md) for the domain terms.
+Keep one writing contract in `skills/nuko-nova-unslop/SKILL.md`. The `unslop` alias routes to it, and `tighten` adds its explicit second pass after the canonical workflow. Supporting references explain the rules in detail. Standalone `skills/super-tighten/SKILL.md` embeds Unslop, compression, and ASD-STE100 rules without routing to another local file. Use [CONTEXT.md](CONTEXT.md) for the domain terms.
 
 The Python helpers separate Markdown recognition from editorial decisions:
 
@@ -18,7 +18,7 @@ The Python helpers separate Markdown recognition from editorial decisions:
 
 Keep scanner details inside `markdown_source.py`; test editorial outcomes through `lint_text` and `compare`. Add a synthetic fixture for each non-obvious correction, including nearby prose that must remain visible. The command-line tests also run copied helpers from another directory to verify the installed package can resolve its shared module.
 
-The MCP host embeds the canonical skill directory and serves the same public files. It accepts no user prose. The bundle validator checks the exact canonical reference and Python helper filenames, and the MCP checks verify that its catalog includes the shared helper. New helper files must pass both checks.
+The MCP host embeds both `skills/nuko-nova-unslop` and standalone `skills/super-tighten`, serving the same public files and accepting no user prose. The bundle validator checks the exact canonical reference and Python helper filenames, and the MCP checks verify that its catalog includes the shared helper. New helper files must pass both checks.
 
 Keep the helpers dependency-free and local. The plugin has no lifecycle hooks. Prefer a shared implementation only when existing callers need the same behavior; keep caller-specific policies with their caller.
 

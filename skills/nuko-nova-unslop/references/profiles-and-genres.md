@@ -8,10 +8,10 @@ Use by default.
 
 - Diagnose clusters and effects rather than banning isolated words or punctuation.
 - Make minimum-effective edits.
-- When editing another author's text, keep intentional em dashes, parentheses, lists, headings, passive voice, and formal vocabulary.
-- When drafting or rewriting mutable prose, follow the zero-em-dash house preference without manufacturing staccato fragments. A voice sample alone does not override it.
+- When auditing supplied text, treat intentional em dashes, parentheses, lists, headings, passive voice, and formal vocabulary as normal authorial choices unless they cluster into a rhythm problem.
+- When drafting or rewriting mutable prose, follow the zero-em-dash house preference (prefer subordination, commas, colons, parentheses, or separate sentences before semicolons, never staccato fragments) unless the user explicitly requests em dashes for the current piece. Leave quotations, fixed strings, and valid en-dash ranges untouched; a voice sample alone does not override this preference.
 - Preserve a clean human sentence even when it contains a watched word.
-- Return the final artifact first and keep notes short.
+- Return finished prose only (or the unchanged source with no preamble when clean), keeping notes short when requested.
 
 This profile is safest for normal editing, professional documents, technical work, and unknown authors.
 
@@ -20,13 +20,13 @@ This profile is safest for normal editing, professional documents, technical wor
 Use when the user explicitly asks to “unslop,” “de-AI,” remove obvious ChatGPT habits, or apply a hard surface cleanup.
 
 - Remove generation leaks and formulaic structures aggressively.
-- Remove em dashes and spaced double-hyphen substitutes from mutable prose unless the user explicitly requests em dashes for the current piece. Preserve quotations, fixed strings, and valid en dashes in numeric and date ranges.
-- Remove decorative emojis, mechanical bold-label lists, unnecessary title case, and tiny sections.
-- Replace watched vocabulary when it is generic, promotional, or part of a cluster.
+- Enforce the zero-em-dash preference above on all mutable prose unless requested for the current piece.
+- Remove decorative emojis, mechanical bold-label lists, needless title case, and tiny sections.
+- Replace watched vocabulary when generic, promotional, or clustered.
 - Break repeated mid-length cadence without creating artificial fragments.
 - Run a second pass for residue, then a preservation pass for over-editing.
 
-Strict does not mean casual, opinionated, slang-heavy, deliberately quirky, or imperfect on purpose.
+Strict does not mean casual, opinionated, slang-heavy, quirky, or imperfect on purpose.
 
 ## Nuko Nova profile
 
@@ -36,19 +36,19 @@ Voice: precise, confident, direct, warm, and grounded in what the reader gets or
 
 ### House rules
 
-- State delivered value positively. Replace via-negativa promises such as “No surprises” with the actual scope, cost visibility, process, or guarantee.
-- Avoid manufactured triplets in fragments or comma-separated adjective piles. Keep a real three-step product flow or factual set when three is natural.
-- Remove contrastive countdowns and setup reversals unless they express genuine positioning that the brief specifically requires.
-- Name the service, mechanism, timeline, price, evidence, or outcome. Avoid generic “AI tools,” “innovative solutions,” and unsupported superlatives.
+- State delivered value positively. Convert via-negativa slogans such as “No surprises” into grounded visibility from the brief (scope, cost visibility, process, or guarantee) rather than generic hype.
+- Avoid manufactured triplets or comma-separated adjective piles; keep real three-step product flows or factual sets.
+- Cut contrastive countdowns and setup reversals unless expressing genuine positioning required by the brief.
+- Name the service, mechanism, timeline, price, evidence, or outcome; avoid generic “AI tools,” “innovative solutions,” and unsupported superlatives.
 - Prefer reader-outcome framing over adjectives about the company.
-- Keep warmth and confidence proportionate. Avoid fake familiarity, forced cleverness, canned vulnerability, and borrowed internet slang.
-- Use direct calls to action such as “Start your project,” “Apply,” or “Book a call.” Avoid generic “Let's build together” language.
-- Write new house copy without em dashes or spaced double-hyphen substitutes. Where one would have gone, restructure with a comma, colon, parentheses, or a separate sentence. Do not replace a dash with staccato periods that reproduce the same problem, and leave quoted or fixed text unchanged.
+- Keep warmth and confidence proportionate; avoid fake familiarity, forced cleverness, canned vulnerability, and borrowed slang.
+- Use direct calls to action (“Start your project,” “Apply,” “Book a call”), on its own line when fitting; avoid generic “Let's build together” closers.
+- Apply the zero-em-dash house preference above to all new house copy.
 - End when the point is made. Confidence often needs no reassurance line.
 
 ### Valid exceptions
 
-A three-item list can be a real product flow. A negative line can define a category or boundary. A familiar transition can fit the author's voice. Keep the exception when it carries real information and does not form part of a larger template cluster.
+A three-item list can be a real product flow, a negative line can define a boundary, and a familiar transition can fit the author's voice. Keep an exception carrying real information outside a template cluster.
 
 ## Genre defaults
 
@@ -56,82 +56,92 @@ A three-item list can be a real product flow. A negative line can define a categ
 
 - Lead with the request, decision, update, or reason for writing.
 - Keep relationship-preserving warmth without canned greetings or servility.
-- Use concrete owners, dates, links, and next actions.
-- Do not turn a personal message into polished corporate copy.
-- Do not claim closeness or shared experience the relationship has not earned.
+- Name concrete owners, dates, links, and next actions.
+- Never turn a personal message into corporate copy or claim unearned closeness.
+
+### Casual messages (WhatsApp, text, chat with friends)
+
+- Match the relationship's natural brevity, warmth, and register (contractions, casual openings, or light slang only if source- or voice-supported).
+- Skip formal greetings, sign-offs, corporate phrasing, and memo scaffolding unless the thread uses them.
+- Keep practical details (times, places, links) clear without stiffening the message.
 
 ### Replies in an existing conversation
 
-Use the visible thread to judge what the reader already knows. Lead with the answer or decision and remove repeated setup that delays it. Keep any context needed to understand the answer, act on it, or preserve uncertainty and scope, including exact identifiers and necessary reminders. If earlier messages are unavailable or the reply must stand alone, do not assume the reader has that context. A requested recap or handoff may deliberately repeat established facts.
+Judge what the reader already knows from the visible thread. Lead with the answer or decision and cut delaying setup while keeping context needed to act or preserve uncertainty, scope, and exact identifiers. Never assume shared context when earlier messages are unavailable or the reply must stand alone; requested recaps or handoffs may repeat established facts.
 
 ### Product and marketing copy
 
-- Make one clear promise and support it with mechanism or evidence.
-- Keep claims within what the product actually does.
-- Do not invent customer names, awards, metrics, testimonials, or benchmarks.
-- Use headings and calls to action for navigation, not decoration.
-- Check metadata, schema text, alt text, and repeated components as well as visible page copy.
+- Make one clear promise backed by mechanism or evidence.
+- Keep claims within what the product actually does; never invent customers, awards, metrics, testimonials, or benchmarks.
+- Use headings and CTAs for navigation, not decoration.
+- Check metadata, schema text, alt text, and repeated components alongside visible copy.
 
 ### Technical documentation
 
 - Protect identifiers, commands, filenames, versions, URLs, and code samples.
-- Describe present behavior. Reserve diff narration for release notes and migrations.
-- Keep lists, tables, headings, and passive constructions when they improve reference use.
-- Prefer mechanisms and observable behavior over feelings about the developer experience.
+- Describe present behavior; reserve diff narration for release notes and migrations.
+- Keep lists, tables, headings, and passive constructions when aiding reference use.
+- Prefer mechanisms and observable behavior over feelings about developer experience.
 
 ### Reports and executive updates
 
 - Lead with the decision, result, variance, risk, or request.
-- Name evidence and ownership. Preserve uncertainty around incomplete data.
+- Name evidence and ownership; preserve uncertainty on incomplete data.
 - Avoid generic strategic conclusions and unlabeled confidence.
-- Use bullets for scan-ready facts; use prose for reasoning and causal links.
+- Use bullets for scan-ready facts and prose for reasoning and causal links.
 
 ### Essays, posts, and opinion
 
-- Preserve stance, doubt, humor, tension, digressions, and lived detail.
-- Do not invent any of those features to “add soul.”
-- Let rhythm move with the argument. Avoid rows of engineered punchlines.
-- Keep humor, slang, vulnerability, and emotional intensity only when the author and audience support them.
+- Preserve stance, doubt, humor, tension, digressions, and lived detail without inventing any to “add soul.”
+- Let rhythm follow the argument; avoid rows of engineered punchlines.
+- Keep humor, slang, vulnerability, and emotional intensity only when author and audience support them.
 - End on an earned image, consequence, judgment, or unresolved question.
+
+### Creative and narrative writing
+
+- Suspend “answer first” and memo endings; let pacing, subtext, sensory detail, and open endings carry the scene.
+- Protect voice quirks, dialect, rhythm, intentional ambiguity, and Spanish literary dialogue rayas (`—`).
+- Cut stock body-language clichés, melodramatic narrator glosses, and theme-explaining endings that tell the reader what to feel.
+
+### Multilingual and Spanish prose
+
+- Write natively in the target language instead of translating English templates word for word.
+- In Spanish, preserve the source's form of address (`tú`, `usted`, `vos`), opening `¿` and `¡`, literary dialogue rayas (`—`), and untranslated UI labels, product names, or quotations.
+- Cut English AI calques (such as `"en el mundo actual"`, `"profundicemos en"`, `"desempeña un papel clave"`, `"sin fisuras"`, `"lleva tu negocio al siguiente nivel"`).
 
 ### Applications and career material
 
 - Preserve claim provenance and employment facts.
-- Use concrete scope, actions, systems, and outcomes without inflating ownership.
-- Match the role's vocabulary only when supported by the source record.
-- Avoid generic enthusiasm, keyword stuffing, and unsupported metrics.
+- Name concrete scope, actions, systems, and outcomes without inflating ownership.
+- Match role vocabulary only when record-supported; avoid generic enthusiasm, keyword stuffing, and unsupported metrics.
 
 ### Academic and scientific writing
 
 - Preserve citations, hedging, methods language, equations, passive voice, and field terms when appropriate.
-- Remove significance inflation only when the evidence does not support it.
-- Do not trade precision for conversational tone.
+- Cut unsupported significance inflation; never trade precision for conversational tone.
 
 ### Legal, medical, financial, policy, and compliance writing
 
-- Use a neutral, exact register.
-- Preserve definitions, caveats, warnings, uncertainty, and review gates.
-- Verify current authority when the requested conclusion depends on unstable facts.
-- Do not add personality merely to satisfy a humanizer prompt.
+- Use a neutral, exact register preserving definitions, caveats, warnings, uncertainty, and review gates.
+- Verify current authority when conclusions depend on unstable facts.
+- Never add personality merely to satisfy a humanizer prompt.
 
 ### UI copy
 
-- Fit the control, state, and user action.
-- Preserve exact product terminology and accessibility meaning.
-- Prefer direct labels and error recovery over cleverness.
-- Avoid adding helper text when the interface is already clear.
+- Fit control, state, and user action; preserve exact product terms and accessibility meaning.
+- Prefer direct labels and error recovery over cleverness; skip helper text when the UI is clear.
 
 ## Dial settings
 
-Set these internally from the brief rather than applying one fixed style:
+Set internally from the brief instead of one fixed style:
 
 | Dial | Lower setting | Higher setting |
 | --- | --- | --- |
-| Directness | gentle and relationship-preserving | concise and explicit |
-| Warmth | formal and restrained | personal and conversational |
+| Directness | gentle, relationship-preserving | concise, explicit |
+| Warmth | formal, restrained | personal, conversational |
 | Personality | invisible editor | distinctive authorial presence |
-| Density | spacious and accessible | compressed and expert-facing |
-| Evidence | experiential | sourced and quantified |
+| Density | spacious, accessible | compressed, expert-facing |
+| Evidence | experiential | sourced, quantified |
 | Polish | rough human texture | publication-ready finish |
 
-Changing a dial requires evidence from the user, source, relationship, genre, or channel. Do not assume “human” means high personality, high emotion, low polish, or deliberate imperfection.
+Changing a dial requires evidence from user, source, relationship, genre, or channel; never assume “human” means high personality, high emotion, low polish, or staged imperfection.

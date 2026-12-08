@@ -45,7 +45,6 @@ REQUIRED_REFERENCES = {
     "tighten.md",
 }
 REQUIRED_SCRIPTS = {"markdown_source.py", "preservation_guard.py", "unslop_lint.py"}
-PROFILES = {"balanced", "strict", "nuko-nova"}
 ARTWORK = {
     "composerIcon": ("./assets/icon.png", 256),
     "logo": ("./assets/logo.png", 1254),
@@ -292,7 +291,13 @@ def check_entry_point(entry: EntryPoint) -> None:
     for required, message in entry.routes:
         if required not in body:
             fail(message)
-    if entry.max_body is not None and (len(body) > entry.max_body or "## Non-negotiable contract" in body):
+    if entry.max_body is not None and (
+        len(body) > entry.max_body
+        or any(
+            heading in body
+            for heading in ("## Non-negotiable contract", "## Contract", "## Always-on standard")
+        )
+    ):
         fail(f"{entry.kind} must not duplicate canonical behavior")
     if entry.standalone:
         for raw in LINK.findall(body):

@@ -14,7 +14,7 @@ Apply instructions in this order:
 6. The selected profile.
 7. General anti-slop preferences.
 
-A lower item never overrides a higher one. A voice sample informs cadence and syntax but does not repeal the zero-em-dash standing preference unless the user explicitly requests em dashes for the current piece. If a rule favors active voice but passive voice protects scientific or legal accuracy, keep the passive construction.
+A lower item never overrides a higher one. A voice sample informs cadence and syntax but does not repeal the zero-em-dash standing preference unless the user explicitly requests em dashes for the current piece. If a rule favors active voice but passive voice protects scientific or legal accuracy, keep the passive construction. When asked only for spelling, typos, punctuation, or grammar fixes, restrict edits to those mechanical errors and leave phrasing and style untouched.
 
 ## Preservation ledger
 
@@ -32,54 +32,44 @@ Before a material rewrite, identify these protected classes:
 
 Preserve meaning as well as tokens. Changing “may” to “will” can be worse than dropping a number.
 
-For a file-to-file rewrite, run `scripts/preservation_guard.py`. Investigate every missing or added protected token. The helper cannot detect semantic drift, swapped ownership, changed negation, or altered causal claims, so perform a final manual comparison.
+For file rewrites, run `scripts/preservation_guard.py` and check every missing or added protected token. Because the guard cannot catch semantic drift, swapped ownership, changed negation, or altered causality, compare meaning manually too.
 
 ## Missing facts
 
-Specificity must come from the source or the user.
+Specificity must come from the source or the user. When a useful sentence lacks a detail, ask if it blocks the task, insert a visible marker such as `[Q2 churn figure needed]`, state the limitation, or cut the unsupported claim.
 
-When a useful sentence needs a missing detail:
-
-- ask for it when the answer blocks the task
-- use a visible marker such as `[Q2 churn figure needed]` when placeholders are appropriate
-- state the limitation directly
-- cut the unsupported claim
-
-Never create a plausible percentage, customer, date, study, quotation, benchmark, or anecdote. Do not turn “experts say” into a named authority unless that authority appears in a verified source.
+Never invent a percentage, customer, date, study, quotation, benchmark, anecdote, inferred cause, or unsupported universal quantifier such as `"every"` or `"always"`. Do not turn `"experts say"` into a named authority unless verified.
 
 ## Voice calibration
 
-When the user supplies a sample, build an internal style fingerprint from evidence:
+With a sample, build an internal style fingerprint from evidence:
 
 - sentence-length range and cadence
 - paragraph length and openings
 - plain versus formal vocabulary
-- punctuation habits and contractions
+- punctuation habits and contractions (except mutable em dashes unless requested)
 - humor, bluntness, warmth, uncertainty, profanity, and first person
 - asides, self-corrections, fragments, and repeated phrases
-- typical density and amount of polish
+- typical density and polish
 
-Match stable habits without caricaturing them. Do not amplify every quirk, emotional cue, slang term, joke, or distinctive phrase so often that the result becomes imitation. A sample controls style, not facts or opinions. Match the sample's emotional range and relationship to the reader instead of turning its most noticeable feature into a performance.
+Match stable habits, cadence, and bluntness without caricaturing them or lifting literal adjectives, phrases, or anecdotes. A sample governs style, not facts or opinions; match its emotional range and reader relationship rather than performing its quirks.
 
-When no sample exists, infer only from the supplied draft, audience relationship, and channel. Use a clean, direct baseline without manufacturing personality, intimacy, vulnerability, humor, slang, or emotional intensity. Personality must belong to an owned voice as defined in the skill's voice-ownership rules; an editor never donates opinions, feelings, or anecdotes to a represented author.
+Without a sample, infer only from draft, relationship, and channel. Use a clean, direct baseline without manufacturing personality, intimacy, vulnerability, humor, slang, or intensity. Personality belongs to an owned voice; editors never donate opinions, feelings, or anecdotes to a represented author.
 
 ## Meaning preservation
 
 Check these failure modes after rewriting:
 
 - a qualified claim became certain
-- correlation became causation
-- an example became a general rule
+- correlation became causation, or an unstated cause was inferred
+- an example became a general rule, or an unsupported universal (`"every"`, `"always"`) appeared
 - an attributed view became the author's view
-- a future plan became a completed action
-- a proposal became a commitment
+- a future plan became a completed action, or a proposal became a commitment
 - a group, geography, time period, or product scope widened
-- a negative or exception disappeared
-- a ranking, exclusivity, or simultaneity claim disappeared during simplification
-- a useful detail became a generic statement
-- a list lost an item because three felt too formulaic
+- a negative, exception, ranking, exclusivity, or simultaneity claim disappeared
+- a useful detail became generic, or a real three-item list lost an item
 
-The “rule of three” is a warning about forced symmetry, not permission to delete a real three-item set.
+The “rule of three” warns against forced symmetry, not real three-item sets.
 
 ## High-stakes registers
 
@@ -101,18 +91,10 @@ Protect identifiers and present-tense behavior. Avoid narrating the diff unless 
 
 ## Quotations and formatting
 
-Do not rewrite quoted material because it contains a watched phrase. Do not alter code fences, inline code, YAML frontmatter, JSON, tables, citations, Markdown link targets, or HTML attributes during a prose-only pass. Punctuation inside quotations stays exactly as quoted, including em dashes, and en dashes in numeric and date ranges stay en dashes.
+Never rewrite quoted material for containing a watched phrase, or alter code fences, inline code, YAML frontmatter, JSON, tables, citations, Markdown link targets, or HTML attributes during a prose pass. Punctuation inside quotations stays exact (including em dashes), and en dashes in numeric or date ranges stay en dashes.
 
-Formatting can be functional. Keep headings, lists, bold text, tables, emojis, and typography when the destination or author uses them deliberately. Remove them when they decorate weak prose or repeat information already conveyed by structure.
+Keep deliberate, functional headings, lists, bold text, tables, emojis, and typography; cut decorative or redundant ones.
 
 ## Safe outcomes
 
-The correct result may be:
-
-- no change
-- a few targeted edits
-- an audit with no rewrite
-- a request for missing facts
-- a rewrite with an explicit unresolved gap
-
-Do not perform an aggressive rewrite merely to demonstrate that the skill ran.
+Valid outcomes include no change (returned cleanly without preamble), targeted edits, a plain audit without rewriting, a request for missing facts, or a rewrite noting an unresolved gap. Never rewrite aggressively just to prove the skill ran.

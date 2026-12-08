@@ -65,6 +65,7 @@ Reject rules based only on folklore, a single disliked word, or “humans never 
 - Treat generated or scraped word lists as research data, not an automatic blacklist.
 - Treat README claims and model-generated summaries as leads. Verify against code, tests, results, or primary documentation.
 - Separate upstream repository updates from changes in the large tool's writing-relevant surface. A desktop UI commit in a grammar checker normally requires no plugin change.
+- When updating the skill from private transcript review, export only a generalized rule and write a synthetic regression case; never store, publish, or quote private conversation evidence.
 
 ## Safety invariants
 
