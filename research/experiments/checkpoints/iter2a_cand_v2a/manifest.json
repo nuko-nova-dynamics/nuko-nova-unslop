@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "iter_id": "iter2a_cand_v2a",
+  "created_at": "2026-12-08T09:06:07Z",
+  "note": "Iteration 2A: surgical precision + 11 grounded micro-examples (10,073 tok)",
+  "git_head": "",
+  "git_diff_stat": "",
+  "file_count": 10,
+  "file_hashes": {
+    "output-styles/nuko-nova-unslop.md": "45408050c8269f421b65417b62f34f6e12e8cd5523491f60312b5e8f11c1d65c",
+    "skills/nuko-nova-unslop/SKILL.md": "ba9c06b3100f38b6f2aa32e90a2578f9317bfec591cecd042a51b059cf5df760",
+    "skills/nuko-nova-unslop/references/editorial-contract.md": "afa28b4e6beed47da963878612208a136b917f81bc4fd9502bec100c1fb59895",
+    "skills/nuko-nova-unslop/references/interaction-calibration.md": "6597f581cb2d63f11cbccff3eb3a78fd891aadee8d70ffc309846c3f009d3a2f",
+    "skills/nuko-nova-unslop/references/pattern-catalog.md": "f6c7920bb4edf7c13d7432454516a71379c0e85499c392eb93a336059092dbe7",
+    "skills/nuko-nova-unslop/references/profiles-and-genres.md": "16e42fe9591fb35f55aed2bcc4c4fa46f543469a67f73eff70577cb402be9d79",
+    "skills/nuko-nova-unslop/references/tighten.md": "81151e632cf3101980e5284e9f80c49f67d2bc62e2312e4cb3605dc209c399f2",
+    "skills/super-tighten/SKILL.md": "c4aba327ee9018285012bbcf0151ac9fadc4c2a21c380c5ae3c724d54649e14a",
+    "skills/tighten/SKILL.md": "c6d14bb0cc3487c22009ad9327716c5069111d389b4bdc3ba4f8d03549088b05",
+    "skills/unslop/SKILL.md": "b0f5877a6bb087864beb632cd19565416b9ed79ded3d41210140c5a2de995085"
+  },
+  "deterministic_metrics": {
+    "token_budget": {
+      "T_always": 2021,
+      "T_routed": 5345,
+      "T_total": 10073,
+      "J_tok": 0.5135
+    },
+    "lint_dev_val": null,
+    "preservation_dev_val": null
+  }
+}

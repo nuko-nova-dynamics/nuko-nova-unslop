@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "iter_id": "iter2b_cand_v2b",
+  "created_at": "2026-12-08T09:06:07Z",
+  "note": "Iteration 2B: ultra-lean minimalist kernel (7,794 tok, -39.8% vs v0.10.6)",
+  "git_head": "",
+  "git_diff_stat": "",
+  "file_count": 10,
+  "file_hashes": {
+    "output-styles/nuko-nova-unslop.md": "564ef01178a917fbe3a11a2bf525ebbe122447990844692eba97d27456efe844",
+    "skills/nuko-nova-unslop/SKILL.md": "cef2fb9bc04d16195a94aa2c56fef89253ab9aa19c78a112018df7b68acb8279",
+    "skills/nuko-nova-unslop/references/editorial-contract.md": "63393e9880a44505e37b5c5de27074cfb333baf7b2619da1a6a511b02d456a46",
+    "skills/nuko-nova-unslop/references/interaction-calibration.md": "2e85a56fa2ab3e5936d6f956921fd96d965b909250016beca973b7bed56ab431",
+    "skills/nuko-nova-unslop/references/pattern-catalog.md": "85fe5d79fd29b80f0fe374ef8bbf120f9c49b5e025c25d5338ac95fa2374a086",
+    "skills/nuko-nova-unslop/references/profiles-and-genres.md": "44114ce3f640c9f250dc4544c1e15698893d90a439f7792ca46eeacf5f259b6c",
+    "skills/nuko-nova-unslop/references/tighten.md": "490dc17172ae0819b5a2677517af14807a912cafb64ffe9b0c6c4492e58c4573",
+    "skills/super-tighten/SKILL.md": "05cb3466233153bab005d26a5801c951d47eefac0c9dfc2d379281d6ed218cf3",
+    "skills/tighten/SKILL.md": "95ccd8909df1a06af5f6007b7cf0cee80ef4853c66c6af7fb1ceff42f52c83e7",
+    "skills/unslop/SKILL.md": "bfb305c925594ad88abed8ea6dcb93946ea5c12c770eecf910c7beb9bd8df4be"
+  },
+  "deterministic_metrics": {
+    "token_budget": {
+      "T_always": 1539,
+      "T_routed": 4016,
+      "T_total": 7794,
+      "J_tok": 0.6319
+    },
+    "lint_dev_val": null,
+    "preservation_dev_val": null
+  }
+}

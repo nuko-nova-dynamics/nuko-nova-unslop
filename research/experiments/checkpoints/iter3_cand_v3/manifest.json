@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "iter_id": "iter3_cand_v3",
+  "created_at": "2026-12-08T09:24:44Z",
+  "note": "GEPA Pareto Merge v3: cand_v2b ultra-lean base + cand_v2a audit/voice/nuko-nova/4 grounded micro-examples (-36.5% tokens vs v0.10.6)",
+  "git_head": "9c8ea833fa00bd2e78a4da97d41d428385162435",
+  "git_diff_stat": "AGENTS.md                                          |   10 +-\n CHANGELOG.md                                       |    2 +-\n CONTRIBUTING.md                                    |    4 +-\n PROVENANCE.md                                      |    2 +-\n README.md                                          |  114 +-\n apps/mcp/src/server.ts                             |    2 +-\n docs/evolution.md                                  |    1 +\n output-styles/nuko-nova-unslop.md                  |   23 +-\n skills/nuko-nova-unslop/SKILL.md                   |   92 +-\n .../references/editorial-contract.md               |  115 +-\n .../references/interaction-calibration.md          |   36 +-\n .../nuko-nova-unslop/references/pattern-catalog.md |  192 +-\n .../references/profiles-and-genres.md              |  146 +-\n skills/nuko-nova-unslop/references/tighten.md      |   32 +-\n skills/nuko-nova-unslop/scripts/markdown_source.py |  455 ++++-\n .../nuko-nova-unslop/scripts/preservation_guard.py |  360 +++-\n skills/nuko-nova-unslop/scripts/unslop_lint.py     | 1943 ++++++++++++++++++--\n skills/super-tighten/SKILL.md                      |  130 +-\n skills/tighten/SKILL.md                            |    6 +-\n skills/unslop/SKILL.md                             |    4 +-\n tests/test_helper_cli.py                           |   38 +\n tests/test_linter.py                               |  436 +++++\n tests/test_preservation_guard.py                   |  291 +++\n tests/validate_bundle.py                           |    9 +-\n 24 files changed, 3575 insertions(+), 868 deletions(-)",
+  "file_count": 13,
+  "file_hashes": {
+    "output-styles/nuko-nova-unslop.md": "71502d9ca3eae0d31309e1a83847f5324e7beed3a9c57e02d90ea53e19a723e1",
+    "skills/nuko-nova-unslop/SKILL.md": "17932276e2659b3eabfe2ab767ea336e5e24bb5dd4eef336b3f2e4dde39776fc",
+    "skills/nuko-nova-unslop/references/editorial-contract.md": "55f49d54e4ed6c2bf7093634131d7fd02cf86381dc0010b02395d3cd8be71015",
+    "skills/nuko-nova-unslop/references/interaction-calibration.md": "2e85a56fa2ab3e5936d6f956921fd96d965b909250016beca973b7bed56ab431",
+    "skills/nuko-nova-unslop/references/pattern-catalog.md": "03a6c51e52e46308b334356627271da0a78d36d402e6368d9b55b2f4b8b44837",
+    "skills/nuko-nova-unslop/references/profiles-and-genres.md": "6d562a976517c9292147ffd5f6bb86cea9702a06b78d492363b23e82c9b8a451",
+    "skills/nuko-nova-unslop/references/tighten.md": "5a58d173388a9c198b795c633a88a86323b108dd9d2f66d4164ec4104fe6d7ac",
+    "skills/nuko-nova-unslop/scripts/markdown_source.py": "6ef770b290b4487a1ca4d8c608b81aefead3592b92f848a0cfdc483661d6258b",
+    "skills/nuko-nova-unslop/scripts/preservation_guard.py": "cb5479f8b2d8d54ce549ab28b817cb6938b8d1cfd46a93f6c19ac2b9bef571ef",
+    "skills/nuko-nova-unslop/scripts/unslop_lint.py": "05608aa26c92da53f351c85eaf46abebfbb57a1d8e8a9981d43b6cc91f507d1d",
+    "skills/super-tighten/SKILL.md": "05cb3466233153bab005d26a5801c951d47eefac0c9dfc2d379281d6ed218cf3",
+    "skills/tighten/SKILL.md": "95ccd8909df1a06af5f6007b7cf0cee80ef4853c66c6af7fb1ceff42f52c83e7",
+    "skills/unslop/SKILL.md": "bfb305c925594ad88abed8ea6dcb93946ea5c12c770eecf910c7beb9bd8df4be"
+  },
+  "deterministic_metrics": {
+    "token_budget": {
+      "T_always": 1725,
+      "T_routed": 4264,
+      "T_total": 8228,
+      "J_tok": 0.5978
+    },
+    "lint_dev_val": {
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "clean_fpr": 0.0,
+      "ell_fpr": 0.0,
+      "repo_doc_fpr": 0.0
+    },
+    "preservation_dev_val": {
+      "f1": 1.0,
+      "drift_recall": 1.0,
+      "safe_fpr": 0.0
+    }
+  }
+}

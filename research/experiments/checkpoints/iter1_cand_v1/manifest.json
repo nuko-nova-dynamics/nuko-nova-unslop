@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "iter_id": "iter1_cand_v1",
+  "created_at": "2026-12-08T08:29:50Z",
+  "note": "Candidate v1 skill architecture",
+  "git_head": "9c8ea833fa00bd2e78a4da97d41d428385162435",
+  "git_diff_stat": "AGENTS.md                                          |   10 +-\n CHANGELOG.md                                       |    2 +-\n CONTRIBUTING.md                                    |    4 +-\n PROVENANCE.md                                      |    2 +-\n README.md                                          |  114 +-\n apps/mcp/src/server.ts                             |    2 +-\n docs/evolution.md                                  |    1 +\n output-styles/nuko-nova-unslop.md                  |   23 +-\n skills/nuko-nova-unslop/SKILL.md                   |   96 +-\n .../references/editorial-contract.md               |  123 +-\n .../references/interaction-calibration.md          |   32 +-\n .../nuko-nova-unslop/references/pattern-catalog.md |  188 +-\n .../references/profiles-and-genres.md              |  145 +-\n skills/nuko-nova-unslop/references/tighten.md      |   33 +-\n skills/nuko-nova-unslop/scripts/markdown_source.py |  455 ++++-\n .../nuko-nova-unslop/scripts/preservation_guard.py |  342 +++-\n skills/nuko-nova-unslop/scripts/unslop_lint.py     | 1942 ++++++++++++++++++--\n skills/super-tighten/SKILL.md                      |  142 +-\n tests/test_helper_cli.py                           |   38 +\n tests/test_linter.py                               |  436 +++++\n tests/test_preservation_guard.py                   |  228 +++\n tests/validate_bundle.py                           |    9 +-\n 22 files changed, 3571 insertions(+), 796 deletions(-)",
+  "file_count": 10,
+  "file_hashes": {
+    "output-styles/nuko-nova-unslop.md": "25eaab6f0ef16a4a6e4136a9befcee61af6474963992399552de09a3ae79f83b",
+    "skills/nuko-nova-unslop/SKILL.md": "8bab026f4da2eeabefe8a101dce8e912b3ad75fe38a088b6398e8dd85dcb2903",
+    "skills/nuko-nova-unslop/references/editorial-contract.md": "c546e26a1097e19e0a43116491a33efebb1f8f81540c480dbf9624d585b6584e",
+    "skills/nuko-nova-unslop/references/interaction-calibration.md": "6597f581cb2d63f11cbccff3eb3a78fd891aadee8d70ffc309846c3f009d3a2f",
+    "skills/nuko-nova-unslop/references/pattern-catalog.md": "9df01b007d4ba2ce47847e8ed6e533d0acc1a890e49f261bebb2d03097af6b23",
+    "skills/nuko-nova-unslop/references/profiles-and-genres.md": "0a3d891f8e2ae2a0293434cd501e0350cd5a4da5cffe2d40651ee2c980d4c0d9",
+    "skills/nuko-nova-unslop/references/tighten.md": "81151e632cf3101980e5284e9f80c49f67d2bc62e2312e4cb3605dc209c399f2",
+    "skills/super-tighten/SKILL.md": "59d73996c5979adce1c6ca21678bf24eb91ce42db328bb831354234f7359ec7c",
+    "skills/tighten/SKILL.md": "c6d14bb0cc3487c22009ad9327716c5069111d389b4bdc3ba4f8d03549088b05",
+    "skills/unslop/SKILL.md": "b0f5877a6bb087864beb632cd19565416b9ed79ded3d41210140c5a2de995085"
+  },
+  "deterministic_metrics": {
+    "token_budget": {
+      "T_always": 2068,
+      "T_routed": 5310,
+      "T_total": 10166,
+      "J_tok": 0.5092
+    },
+    "lint_dev_val": {
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "clean_fpr": 0.0,
+      "ell_fpr": 0.0,
+      "repo_doc_fpr": 0.0
+    },
+    "preservation_dev_val": {
+      "f1": 1.0,
+      "drift_recall": 1.0,
+      "safe_fpr": 0.0
+    }
+  }
+}

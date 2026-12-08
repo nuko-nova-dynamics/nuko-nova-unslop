@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "iter_id": "baseline_v0_10_6",
+  "created_at": "2026-12-08T08:29:48Z",
+  "note": "Untouched v0.10.6 baseline snapshot",
+  "git_head": "",
+  "git_diff_stat": "",
+  "file_count": 13,
+  "file_hashes": {
+    "output-styles/nuko-nova-unslop.md": "e32fa353164db34d89180ddffdb060f883fcb4c949729a71e4fbb34f2b9d97ed",
+    "skills/nuko-nova-unslop/SKILL.md": "8c8aa70982aa431d8ea80bceb7fe404363f656b3f22428068001c47ec7019759",
+    "skills/nuko-nova-unslop/references/editorial-contract.md": "9208680b4ba4a81a6a459b20fad49bc2e88c2ff7789843e6978d7150ba874edf",
+    "skills/nuko-nova-unslop/references/interaction-calibration.md": "216900f2a01159202f64b6a28767f2bfaa8ec4e250c41c37073084c9a15b84e3",
+    "skills/nuko-nova-unslop/references/pattern-catalog.md": "15aad75b1e2c0bee2a61838d6a7612e806f9ad0a4550ce9c0dd64fb1bf459691",
+    "skills/nuko-nova-unslop/references/profiles-and-genres.md": "095a167a04de805c9edabcd73498c78e039f81028542441bcb0dfe3f72451dc2",
+    "skills/nuko-nova-unslop/references/tighten.md": "5e24875acea11a35b027b0a5b02c1b2350a221fc53d11a8f5ad4114ac10e8119",
+    "skills/nuko-nova-unslop/scripts/markdown_source.py": "5d9fa556687da9cfe43cf3b8e0ed44f5ac98b6897fadb9becbaf7feef40fbae9",
+    "skills/nuko-nova-unslop/scripts/preservation_guard.py": "83d56262a0e9df7776fe913fe5a551bded604e4dc559c3e5730b87d0beaae978",
+    "skills/nuko-nova-unslop/scripts/unslop_lint.py": "c7e9ddd8bb86c47fd03d2bcda582054140597aa3133c050035a81c45976d4099",
+    "skills/super-tighten/SKILL.md": "28d3543304dc81461ebaf9256ba1d3d91f7c4b2f40388789f6888535f4e47cc5",
+    "skills/tighten/SKILL.md": "c6d14bb0cc3487c22009ad9327716c5069111d389b4bdc3ba4f8d03549088b05",
+    "skills/unslop/SKILL.md": "b0f5877a6bb087864beb632cd19565416b9ed79ded3d41210140c5a2de995085"
+  },
+  "deterministic_metrics": {
+    "token_budget": {
+      "T_always": 2579,
+      "T_routed": 6550,
+      "T_total": 12953,
+      "J_tok": 0.3911
+    },
+    "lint_dev_val": null,
+    "preservation_dev_val": null
+  }
+}

@@ -6,3 +6,5 @@ upstream-review.md
 node_modules/
 .wrangler/
 apps/mcp/src/skill-package.generated.ts
+research/experiments/checkpoints/*/files/
+research/experiments/checkpoints/*/diff.patch

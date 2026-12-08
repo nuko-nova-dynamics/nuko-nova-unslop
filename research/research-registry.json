@@ -1,0 +1,1077 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-08",
+  "clean_room_policy": {
+    "default_rule": "Extract concepts, failure taxonomies, and empirical measurements only; implement independently in Nuko Nova Unslop under Apache-2.0.",
+    "zero_reuse_licenses": [
+      "CC-BY-SA-4.0",
+      "LGPL-2.1-or-later",
+      "NOASSERTION"
+    ],
+    "note": "Repositories marked concept_reference_only_zero_reuse or external_tool_reference_only_zero_reuse must never have wording, word lists, fixtures, or source code copied into this repository."
+  },
+  "repositories": [
+    {
+      "id": "avoid-ai-writing",
+      "name": "Avoid AI Writing",
+      "category": "changed_upstream",
+      "repository": "conorbronsdon/avoid-ai-writing",
+      "url": "https://github.com/conorbronsdon/avoid-ai-writing",
+      "branch": "refs/heads/main",
+      "reviewed_sha": "8678c864383ade43f9866ffebb235b2e1e409fb0",
+      "observed_sha": "8a588e8bbe310d9efa57002c861068df9924babf",
+      "head_commit_date": "2026-12-04",
+      "inspected_date": "2026-12-08",
+      "license": "MIT",
+      "clean_room_status": "permissive_clean_room_concepts_only",
+      "license_compatibility_note": "Permissive MIT; extract concepts only and implement independently.",
+      "inspected_components": [
+        "PROOF.md",
+        "corpus/README.md",
+        "evals/fp-by-rule/2026-11-29/README.md",
+        "evals/l2-persuade/2026-11-29/README.md",
+        "detector/patterns.js",
+        "detector/validate.js"
+      ],
+      "findings": [
+        "Linear-time sentence-aligned claim checks in detector/validate.js catch per-clause negation flips/drops, hedge drops, and numeric approximation drops with directional bound equivalence (0 false alarms across 275 real rewrites; 26/28 negation drops and 16/16 hedge drops caught).",
+        "CommonMark inline-code and fence boundary hardening covers escaped backticks, backticks in fence info strings, fences inside list items, fail-closed glossary bold-lead exemption, and Latin-adjacent zero-width character detection.",
+        "Per-rule document lift at v3.41.0 (377 human / 517 generated docs): sentence-length uniformity delivers 12.49x lift (95% CI 6.20-25.16) and filler 3.57x, whereas the 112-word Tier 1 vocabulary table shows 0.95x lift (no separation) and em-dash is inverted at 0.15x.",
+        "Matched PERSUADE 2.0 study (301 ELL vs 301 non-ELL student essays): MATTR-200 low-ttr flags 5.0% ELL vs 0.7% non-ELL (McNemar p = 0.001), while transition (22.3-25.6%), cross-para-burstiness (6.6-11.3%), and punct-distribution (3.0-7.6%) fire frequently on human essays.",
+        "Weight-0 editorial patterns include tradeoff-free-promise, less-more-reframe, trailing-significance-participle, source-availability-first cutoff disclaimers, and a structure skeleton audit mode."
+      ],
+      "limitations": [
+        "Generated evaluation corpora predate 2025 (HC3 Dec 2022 and RAID 2024 models).",
+        "Composite 0-100 rating scale compresses ordinary paragraphs below 11/100 due to log2(words/50) scaling.",
+        "Human baseline lacks social and email registers (n=0) and includes only 6 RFCs for technical documentation; patterns.js exceeds 4,600 lines."
+      ],
+      "hypotheses": [
+        "Adopt independently designed clause/sentence preservation warnings for negation, hedge, and approximation drift.",
+        "Upgrade markdown_source.py inline-code scanning for CommonMark multi-backtick spans and escaped backticks.",
+        "Fix lexical adjective 'just' false positive in negative-reframe.",
+        "Reject composite 0-100 rating scales, 112-word static vocabulary tables, and ELL-biased MATTR-200 penalties."
+      ],
+      "application_status": "queued_for_clean_room_implementation"
+    },
+    {
+      "id": "better-writing",
+      "name": "Better Writing",
+      "category": "changed_upstream",
+      "repository": "forjd/better-writing",
+      "url": "https://github.com/forjd/better-writing",
+      "branch": "refs/heads/main",
+      "reviewed_sha": "9c747d97704d28f654adff65e562f16bc2aa4a5b",
+      "observed_sha": "b4bf2faf48787d801d2a07338c156381c5ffd748",
+      "head_commit_date": "2026-12-05",
+      "inspected_date": "2026-12-08",
+      "license": "MIT",
+      "clean_room_status": "permissive_clean_room_concepts_only",
+      "license_compatibility_note": "Permissive MIT; extract concepts only.",
+      "inspected_components": [
+        "skills/better-writing/SKILL.md",
+        "skills/better-writing/references/preflight.md",
+        "evals/fixtures/ui-spelling-fix/input.md",
+        "evals/fixtures/ui-spelling-fix/checks.json",
+        "tests/test_run_evals.py"
+      ],
+      "findings": [
+        "Routes spelling, grammar, and typo-only requests into light-edit mode and avoids priming the model with heavy ban/tell audit lists.",
+        "Preserves stance words ('really', 'just', 'probably', 'I think') as author voice on conversational and keep-my-voice briefs.",
+        "Uses negative-control unit tests (ui-spelling-fix) ensuring filler cuts, punctuation tweaks, added apologies, or case changes fail minimal-edit checks."
+      ],
+      "limitations": [
+        "Relies on prompt discipline and fixture regexes without a standalone deterministic prose linter."
+      ],
+      "hypotheses": [
+        "Document typo/spelling-only minimal-edit discipline and stance-word preservation in editorial guidance.",
+        "Include minimal UI-copy proofreading tasks in behavioral_tasks.jsonl."
+      ],
+      "application_status": "adopted_in_eval_dataset_and_queued_for_skill"
+    },
+    {
+      "id": "vale",
+      "name": "Vale",
+      "category": "changed_upstream",
+      "repository": "vale-cli/vale",
+      "url": "https://github.com/vale-cli/vale",
+      "branch": "refs/heads/v3",
+      "reviewed_sha": "1a71a95db4ea02b96a44d60cdd315c8590be4f69",
+      "observed_sha": "8c49343bb9cfe89acb6c685cb249fa8972117908",
+      "head_commit_date": "2026-12-05",
+      "inspected_date": "2026-12-08",
+      "license": "MIT",
+      "clean_room_status": "permissive_clean_room_concepts_only",
+      "license_compatibility_note": "Permissive MIT; optional external tool reference.",
+      "inspected_components": [
+        "testdata/e2e/scopes.yaml",
+        "internal/lint/rawblock.go",
+        "internal/lint/notespans.go",
+        "internal/lint/walk.go",
+        "internal/check/metric.go",
+        "internal/check/consistency.go"
+      ],
+      "findings": [
+        "Expanded v3 raw-block scoping across Markdown, AsciiDoc, reST, Org, HTML, Typst, LaTeX, and QDoc.",
+        "Documented Markdown parser edge cases: ending GFM tables at 4-space indented rows per micromark, ordering alerts after fences/footnotes/inline code, and not masking prose words matching synthesized heading IDs."
+      ],
+      "limitations": [
+        "Compiled Go CLI with custom YAML/Tengo engine outside Unslop's zero-dependency Python scope."
+      ],
+      "hypotheses": [
+        "Verify markdown_source.py table termination on 4-space indented rows and footnote definitions via regression fixtures.",
+        "Reject building a CSS-like scope selector DSL or scripting runtime."
+      ],
+      "application_status": "evaluated_no_runtime_dependency"
+    },
+    {
+      "id": "harper",
+      "name": "Harper",
+      "category": "changed_upstream",
+      "repository": "Automattic/harper",
+      "url": "https://github.com/Automattic/harper",
+      "branch": "refs/heads/master",
+      "reviewed_sha": "ff22a6429671f9d60c451736751f7c0db62fdbbc",
+      "observed_sha": "0ce9f1703526bdea7550d8557aa2b5ec7a55ca85",
+      "head_commit_date": "2026-12-07",
+      "inspected_date": "2026-12-08",
+      "license": "Apache-2.0",
+      "clean_room_status": "permissive_clean_room_concepts_only",
+      "license_compatibility_note": "Apache-2.0 compatible; optional external mechanics tool.",
+      "inspected_components": [
+        "harper-core/src/linting/discourse_markers.rs",
+        "harper-core/src/linting/ise_ize.rs",
+        "harper-core/src/linting/one_of_the_singular.rs"
+      ],
+      "findings": [
+        "Release 3.4.0 updates regional -ise/-ize rules, modifier lists, and skips discourse-marker comma lint on prepositional 'in addition to' + gerund."
+      ],
+      "limitations": [
+        "Rust grammar and spelling checker outside Unslop's editorial anti-slop layer."
+      ],
+      "hypotheses": [
+        "Exclude prepositional 'In addition to ...' whenever checking sentence-initial transition stacks."
+      ],
+      "application_status": "evaluated_no_behavioral_change"
+    },
+    {
+      "id": "languagetool",
+      "name": "LanguageTool",
+      "category": "changed_upstream",
+      "repository": "languagetool-org/languagetool",
+      "url": "https://github.com/languagetool-org/languagetool",
+      "branch": "refs/heads/master",
+      "reviewed_sha": "ade62f5866a62c2d4ab400ace6d5b9bb8e0d2b41",
+      "observed_sha": "13cf971d431dd4fe60cd9d7bd10ffa4338bb7e0b",
+      "head_commit_date": "2026-12-08",
+      "inspected_date": "2026-12-08",
+      "license": "LGPL-2.1-or-later",
+      "clean_room_status": "external_tool_reference_only_zero_reuse",
+      "license_compatibility_note": "Copyleft LGPL-2.1-or-later; optional external tool reference only, zero copying or redistribution.",
+      "inspected_components": [
+        "languagetool-commandline",
+        "languagetool-language-modules/en"
+      ],
+      "findings": [
+        "118 of 122 monitored-path commits are non-English grammar updates; 4 English/CLI commits address line numbering and isolated hyphenation/grammar fixes."
+      ],
+      "limitations": [
+        "Heavy JVM runtime under copyleft LGPL licensing."
+      ],
+      "hypotheses": [
+        "Maintain strictly as optional external mechanics reference with zero code or XML rule reuse."
+      ],
+      "application_status": "evaluated_no_behavioral_change"
+    },
+    {
+      "id": "promptfoo",
+      "name": "Promptfoo",
+      "category": "changed_upstream",
+      "repository": "promptfoo/promptfoo",
+      "url": "https://github.com/promptfoo/promptfoo",
+      "branch": "refs/heads/main",
+      "reviewed_sha": "8304fbf1967a46b337b571c325abb10cc17565cd",
+      "observed_sha": "9f59c6fa6a36b3100b8e7ad158658cb1a19b5981",
+      "head_commit_date": "2026-12-08",
+      "inspected_date": "2026-12-08",
+      "license": "MIT",
+      "clean_room_status": "permissive_clean_room_concepts_only",
+      "license_compatibility_note": "Permissive MIT; optional external evaluation tool reference.",
+      "inspected_components": [
+        "src/assertions/index.ts",
+        "src/assertions/utils.ts",
+        "site/docs/configuration/expected-outputs/guardrails.md"
+      ],
+      "findings": [
+        "Three monitored-path bugfixes covering Windows grader paths, skipping deep-cloning live providers, and preserving Claude grading metadata and refusal signals."
+      ],
+      "limitations": [
+        "Node/TypeScript framework; must not become a mandatory dependency for local Python validation."
+      ],
+      "hypotheses": [
+        "Keep Unslop's local evaluation harness pure Python 3.12 stdlib."
+      ],
+      "application_status": "evaluated_no_behavioral_change"
+    },
+    {
+      "id": "cursor-unslop",
+      "name": "Cursor pstack Unslop",
+      "category": "changed_upstream",
+      "repository": "cursor/plugins",
+      "url": "https://github.com/cursor/plugins",
+      "branch": "refs/heads/main",
+      "reviewed_sha": "b7b93c36be9bcc36a74db438e0fd385d660bc559",
+      "observed_sha": "ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8",
+      "head_commit_date": "2026-12-07",
+      "inspected_date": "2026-12-08",
+      "license": "MIT (pstack)",
+      "clean_room_status": "permissive_clean_room_concepts_only",
+      "license_compatibility_note": "Permissive MIT for pstack subdirectory.",
+      "inspected_components": [
+        "pstack/skills/unslop/SKILL.md",
+        "pstack/LICENSE"
+      ],
+      "findings": [
+        "Zero commits touched monitored pstack/ paths; all 87 commits add or update unrelated hosted MCP plugins."
+      ],
+      "limitations": [
+        "High monorepo churn outside pstack/."
+      ],
+      "hypotheses": [],
+      "application_status": "no_change_monitored_paths_identical"
+    },
+    {
+      "id": "elithrar-anti-slop",
+      "name": "Elithrar Anti-Slop",
+      "category": "changed_upstream",
+      "repository": "elithrar/dotfiles",
+      "url": "https://github.com/elithrar/dotfiles",
+      "branch": "refs/heads/main",
+      "reviewed_sha": "4bfa9027a94fedc2b3e4ba40418a4c43d1552f41",
+      "observed_sha": "75eba19bea15e4406619bd73850c7942e96bd50c",
+      "head_commit_date": "2026-12-02",
+      "inspected_date": "2026-12-08",
+      "license": "MIT",
+      "clean_room_status": "permissive_clean_room_concepts_only",
+      "license_compatibility_note": "Permissive MIT.",
+      "inspected_components": [
+        ".agents/skills/anti-slop/SKILL.md",
+        "LICENSE"
+      ],
+      "findings": [
+        "Zero commits touched .agents/skills/anti-slop/; all 7 commits alter SSH and engineering-drawing dotfiles."
+      ],
+      "limitations": [
+        "Personal dotfiles repo with unrelated commits."
+      ],
+      "hypotheses": [],
+      "application_status": "no_change_monitored_paths_identical"
+    },
+    {
+      "id": "slopbeth",
+      "name": "Slopkit (Slopbeth + Slopgent)",
+      "category": "existing_upstream_deep_dive",
+      "repository": "ehmo/slopkit",
+      "url": "https://github.com/ehmo/slopkit",
+      "branch": "refs/heads/main",
+      "reviewed_sha": "b33718bb9283c11b09567dc714f92d90ffb7bd16",
+      "observed_sha": "b33718bb9283c11b09567dc714f92d90ffb7bd16",
+      "head_commit_date": "2026-07-22",
+      "inspected_date": "2026-12-08",
+      "license": "MIT",
+      "clean_room_status": "permissive_clean_room_concepts_only",
+      "license_compatibility_note": "Permissive MIT; extract evaluation and safeguard concepts only.",
+      "inspected_components": [
+        "skills/slopbeth/BENCHMARKS.md",
+        "skills/slopbeth/benchmarks/score-snapshot.md",
+        "skills/slopbeth/benchmarks/false-positive-tracker-v1.jsonl",
+        "skills/slopbeth/scripts/semantic_drift.py",
+        "skills/slopbeth/scripts/unsummarizability_check.py",
+        "skills/slopbeth/scripts/cadence_score.py",
+        "skills/slopbeth/scripts/signature_score.py",
+        "skills/slopbeth/scripts/orwell_lint.py",
+        "skills/slopgent/scripts/comms_lint.py"
+      ],
+      "findings": [
+        "Tracks seven semantic marker groups (negation, obligation/permission, scope/exclusivity, condition/time, causality, uncertainty, promise intensity) plus forbidden_additions leave-alone tests for plain human anecdotes.",
+        "Flags invented-confidence phrases ('works perfectly', 'bulletproof', 'no issues at all') in technical replies.",
+        "On 25 real-agent benchmark cases across 5 skills, 23/25 tied closely (112.10-112.55); author documented and retracted an earlier list-order tie-breaking artifact."
+      ],
+      "limitations": [
+        "Naive regex sentence splitting without Markdown, code, or quote masking.",
+        "First-50%-prefix summary_loss metric penalizes inverted-pyramid writing and rewards back-loaded padding.",
+        "Document-level marker presence checks miss localized clause swaps; composite numeric score is circular on peers."
+      ],
+      "hypotheses": [
+        "Track obligation/permission and condition/time drift in preservation evaluation.",
+        "Adopt forbidden_additions / no-op retention constraints in behavioral_tasks.jsonl.",
+        "Reject prefix-half summary_loss, composite numeric scores, and Orwellian passive-voice bans."
+      ],
+      "application_status": "adopted_in_eval_dataset_and_harness"
+    },
+    {
+      "id": "auto-antislop",
+      "name": "Auto-Antislop (FTPO Framework)",
+      "category": "new_ecosystem_repo",
+      "repository": "sam-paech/auto-antislop",
+      "url": "https://github.com/sam-paech/auto-antislop",
+      "branch": "refs/heads/main",
+      "reviewed_sha": null,
+      "observed_sha": "da2231574f1af09a8c2cb4329eb6f1f73f0bd9a8",
+      "head_commit_date": "2026-07-28",
+      "inspected_date": "2026-12-08",
+      "license": "NOASSERTION",
+      "clean_room_status": "concept_reference_only_zero_reuse",
+      "license_compatibility_note": "Strict clean-room boundary: no LICENSE file in repository. Study published arXiv:2510.15061 methodology only; zero code or data reuse.",
+      "inspected_components": [
+        "README.md",
+        "core/analysis.py",
+        "core/ftpo_trainer.py",
+        "data/human_writing_profile_info.txt"
+      ],
+      "findings": [
+        "FTPO optimizes final-token preference with 1 rejected vs k>=4 min-p-filtered chosen alternatives, margin-clipped softplus (epsilon=2.0), dual logit-space MSE tethering, adaptive gradient clipping, and early stopping at 0.8-0.9 win rate.",
+        "Demonstrates empirically that bare token suppression without diverse replacement neighborhoods shifts probability mass onto secondary clichés."
+      ],
+      "limitations": [
+        "Human reference profile comes solely from Reddit creative-fiction prompts, introducing strong non-fiction register bias.",
+        "Requires GPU weight fine-tuning; inapplicable to portable weight-free editing skills."
+      ],
+      "hypotheses": [
+        "Translate multi-chosen FTPO intuition weight-free by pairing every structural prohibition with 3-5 concrete syntactic alternatives.",
+        "Reject importing fiction-derived n-gram frequency profiles."
+      ],
+      "application_status": "synthesized_in_training_and_alignment_doc"
+    },
+    {
+      "id": "creative-writing-bench",
+      "name": "EQ-Bench Creative Writing Benchmark v3",
+      "category": "new_ecosystem_repo",
+      "repository": "EQ-bench/creative-writing-bench",
+      "url": "https://github.com/EQ-bench/creative-writing-bench",
+      "branch": "refs/heads/main",
+      "reviewed_sha": null,
+      "observed_sha": "c7c3ceef54c40a8ae02dc1c2e1a5e40970fe5c0b",
+      "head_commit_date": "2026-06-24",
+      "inspected_date": "2026-12-08",
+      "license": "NOASSERTION",
+      "clean_room_status": "concept_reference_only_zero_reuse",
+      "license_compatibility_note": "Strict clean-room boundary: no LICENSE file in repository. Study evaluation methodology only; zero code, prompt, or word-list reuse.",
+      "inspected_components": [
+        "README.md",
+        "core/metrics.py",
+        "core/scoring.py",
+        "data/creative_writing_criteria.txt",
+        "data/negative_criteria.txt",
+        "data/pairwise_prompt.txt"
+      ],
+      "findings": [
+        "Combines isolated rubric criteria (including inverted negative criteria such as Incongruent Ending Positivity and Unearned Transformations) with anonymized A/B + B/A order-swapped pairwise matchups and 500-draw bootstrap 95% CIs.",
+        "Cross-prompt persistence (requiring a candidate phrase across >=2 distinct prompts) cleanly distinguishes model tics from single-prompt topic vocabulary."
+      ],
+      "limitations": [
+        "Creative-fiction scope only; single judge family introduces self-preference risk; verified caching and case-sensitivity bugs in core/metrics.py."
+      ],
+      "hypotheses": [
+        "Adopt blind A/B + B/A order-swapped pairwise evaluation and 500x bootstrap 95% CIs in scripts/eval_harness.py.",
+        "Reject importing the 600-phrase fiction adjustment list or NLTK/cmudict complexity dependencies."
+      ],
+      "application_status": "methodology_adopted_in_eval_harness"
+    },
+    {
+      "id": "signs-of-ai-writing-skill",
+      "name": "Signs of AI Writing Skill (Wikipedia Field Guide)",
+      "category": "new_ecosystem_repo",
+      "repository": "qzxcle/signs-of-ai-writing-skill",
+      "url": "https://github.com/qzxcle/signs-of-ai-writing-skill",
+      "branch": "refs/heads/main",
+      "reviewed_sha": null,
+      "observed_sha": "9852cc36dddc107f6cdddef233c4cb87e2ffc551",
+      "head_commit_date": "2026-11-01",
+      "inspected_date": "2026-12-08",
+      "license": "CC-BY-SA-4.0",
+      "clean_room_status": "concept_reference_only_zero_reuse",
+      "license_compatibility_note": "STRICT CLEAN-ROOM BOUNDARY: CC-BY-SA-4.0 ShareAlike is incompatible with Apache-2.0. Concept reference only with ZERO reuse of wording, examples, scripts, or word lists.",
+      "inspected_components": [
+        "LICENSE",
+        "signs-of-ai-writing/SKILL.md"
+      ],
+      "findings": [
+        "Documents 2023-2026 generation shift from early vocabulary tells toward source-availability hedging, vague association phrasing, formulaic edit summaries, and modern tool/citation markup leaks.",
+        "Articulates inanimate-subject and scale-midpoint analytical checks alongside explicit Weak Indicators caveats."
+      ],
+      "limitations": [
+        "CC-BY-SA-4.0 license prohibits any text or list reuse in Apache-2.0 bundles.",
+        "Encyclopedia-oriented without automated false-positive benchmarking."
+      ],
+      "hypotheses": [
+        "Independently cover modern tool/citation leak markers and source-availability hedging in clean-room fixtures and rules with zero copied text."
+      ],
+      "application_status": "concept_reference_only_zero_reuse"
+    },
+    {
+      "id": "proselint",
+      "name": "proselint",
+      "category": "new_ecosystem_repo",
+      "repository": "amperser/proselint",
+      "url": "https://github.com/amperser/proselint",
+      "branch": "refs/heads/main",
+      "reviewed_sha": null,
+      "observed_sha": "dbed789caae662d06c7c8a5a13dd31f1acd36f5c",
+      "head_commit_date": "2026-06-22",
+      "inspected_date": "2026-12-08",
+      "license": "BSD-3-Clause",
+      "clean_room_status": "permissive_clean_room_concepts_only",
+      "license_compatibility_note": "Permissive BSD-3-Clause; extract architectural concepts only.",
+      "inspected_components": [
+        "proselint/tools.py",
+        "proselint/registry/checks/engine.py",
+        "proselint/registry/checks/types.py",
+        "proselint/checks/hedging.py",
+        "proselint/checks/weasel_words.py"
+      ],
+      "findings": [
+        "Clean separation between declarative matchers and parts-per-million density thresholding (suppressing isolated hits until density threshold triggers).",
+        "O(log n) quote-span filtering via binary search with per-check allow_quotes flags."
+      ],
+      "limitations": [
+        "No Markdown, code-block, inline-code, URL, or frontmatter masking; prescriptivist single-word bans; requires google-re2 C++ extension."
+      ],
+      "hypotheses": [
+        "Apply density/cluster gating to contextual rules and verify linear-time regex scaling without native dependencies."
+      ],
+      "application_status": "architectural_reference_only"
+    },
+    {
+      "id": "write-good",
+      "name": "write-good",
+      "category": "new_ecosystem_repo",
+      "repository": "btford/write-good",
+      "url": "https://github.com/btford/write-good",
+      "branch": "refs/heads/main",
+      "reviewed_sha": null,
+      "observed_sha": "6940b034c6f5a7e101c01a24d651a778fc3fe435",
+      "head_commit_date": "2025-03-10",
+      "inspected_date": "2026-12-08",
+      "license": "MIT",
+      "clean_room_status": "permissive_clean_room_concepts_only",
+      "license_compatibility_note": "Permissive MIT.",
+      "inspected_components": [
+        "write-good.js",
+        "package.json",
+        "lib/there-is.js",
+        "lib/starts-with-so.js",
+        "lib/lexical-illusions.js"
+      ],
+      "findings": [
+        "Span deduplication merges overlapping diagnostics at identical offsets.",
+        "Demonstrates high false-positive rates of blanket bans on passive voice, adverbs, 'There is', and 'So'."
+      ],
+      "limitations": [
+        "Zero Markdown/code/URL/quote awareness; breaks on decimals/abbreviations; off-by-one whitelist bug at document index 0."
+      ],
+      "hypotheses": [
+        "Consolidate overlapping span diagnostics where helpful; reject all blanket passive/adverb/starter bans."
+      ],
+      "application_status": "anti_pattern_reference_only"
+    },
+    {
+      "id": "alex",
+      "name": "alex",
+      "category": "new_ecosystem_repo",
+      "repository": "get-alex/alex",
+      "url": "https://github.com/get-alex/alex",
+      "branch": "refs/heads/main",
+      "reviewed_sha": null,
+      "observed_sha": "9a57595d1050d8fff99dc073670ee2bb41c925f6",
+      "head_commit_date": "2024-11-27",
+      "inspected_date": "2026-12-08",
+      "license": "MIT",
+      "clean_room_status": "permissive_clean_room_concepts_only",
+      "license_compatibility_note": "Permissive MIT.",
+      "inspected_components": [
+        "index.js",
+        "filter.js",
+        "package.json",
+        "readme.md"
+      ],
+      "findings": [
+        "Inline HTML-comment suppression directives and diff-scoped linting keep prose linters low-friction in real repositories."
+      ],
+      "limitations": [
+        "Out-of-scope inclusive-language domain with ~20 npm dependencies and frequent technical-jargon false positives."
+      ],
+      "hypotheses": [
+        "Include inline HTML-comment suppression cases in lint_corpus.jsonl to evaluate ergonomic opt-out support."
+      ],
+      "application_status": "ergonomics_reference_only"
+    },
+    {
+      "id": "retext-intensify",
+      "name": "retext-intensify",
+      "category": "new_ecosystem_repo",
+      "repository": "retextjs/retext-intensify",
+      "url": "https://github.com/retextjs/retext-intensify",
+      "branch": "refs/heads/main",
+      "reviewed_sha": null,
+      "observed_sha": "9450bee5f02f49a748c27427f4fc39d8500a4c5c",
+      "head_commit_date": "2023-09-08",
+      "inspected_date": "2026-12-08",
+      "license": "MIT",
+      "clean_room_status": "permissive_clean_room_concepts_only",
+      "license_compatibility_note": "Permissive MIT.",
+      "inspected_components": [
+        "lib/index.js",
+        "package.json"
+      ],
+      "findings": [
+        "Illustrates how uncontextualized single-word hedge, filler, and weasel lists cause epistemic overclaiming and voice flattening."
+      ],
+      "limitations": [
+        "Zero context sensitivity, zero clustering threshold, and no suggested replacements."
+      ],
+      "hypotheses": [
+        "Protect legitimate epistemic hedges in preservation_guard.py rather than flagging isolated hedges as defects."
+      ],
+      "application_status": "anti_pattern_reference_only"
+    },
+    {
+      "id": "textstat",
+      "name": "textstat",
+      "category": "new_ecosystem_repo",
+      "repository": "textstat/textstat",
+      "url": "https://github.com/textstat/textstat",
+      "branch": "refs/heads/main",
+      "reviewed_sha": null,
+      "observed_sha": "5679e7ccc0c2627bca1c0506eae1a7feb802a163",
+      "head_commit_date": "2026-10-26",
+      "inspected_date": "2026-12-08",
+      "license": "MIT",
+      "clean_room_status": "permissive_clean_room_concepts_only",
+      "license_compatibility_note": "Permissive MIT.",
+      "inspected_components": [
+        "textstat/textstat.py",
+        "textstat/backend/counts/_count_sentences.py",
+        "textstat/backend/counts/_count_syllables.py",
+        "textstat/backend/metrics/_text_standard.py",
+        "textstat/backend/validations/_is_difficult_word.py"
+      ],
+      "findings": [
+        "Character-based word-length statistics require no syllable dictionary and help track formalization drift during rewrites."
+      ],
+      "limitations": [
+        "Sentence counter silently drops <=2-word sentences (masking staccato fragments) and breaks on Markdown/abbreviations; readability grade ceilings punish domain technical prose; requires pyphen/cmudict."
+      ],
+      "hypotheses": [
+        "Include mean word length as a dependency-free diagnostic feature in scripts/offline_stylometry_probe.py while rejecting readability grade ceilings."
+      ],
+      "application_status": "adopted_in_offline_probe_only"
+    }
+  ],
+  "papers": [
+    {
+      "id": "slopshape-2026",
+      "short_name": "SlopShape",
+      "arxiv_id": "2609.15369",
+      "year": 2026,
+      "authors": "Jochen Madler",
+      "title": "SlopShape: Identifying AI-Generated Commercial Web Content",
+      "url": "https://arxiv.org/abs/2609.15369",
+      "key_findings": [
+        "Analyzed 2,250 pre-ChatGPT human commercial blog posts from 268 company domains against 11,250 mirrors from five frontier models.",
+        "While surface word-level approaches are brittle under paraphrasing, 176 structural features capturing information ordering, evidence patterns, and voice achieve 97.0 macro-F1 on held-out companies and remain 96.1 macro-F1 even after self-rewording.",
+        "Generated commercial posts converge onto a tidy, self-announcing structural template, whereas human posts occupy rarer, more varied structural configurations."
+      ],
+      "limitations": [
+        "Requires an LLM-applied 203-feature annotation instrument (too heavy for runtime local linting) and focuses on commercial web posts."
+      ],
+      "unslop_translation": "Prioritize document-level structural guidance (avoiding tidy, self-announcing essay templates and generic wrap-ups) over isolated word bans, and include SlopShape blog-drafting cases in lint_corpus.jsonl, preference_pairs.jsonl, and behavioral_tasks.jsonl.",
+      "application_status": "adopted_in_dataset_and_design"
+    },
+    {
+      "id": "measuring-ai-slop-2025",
+      "short_name": "Measuring AI Slop",
+      "arxiv_id": "2509.19163",
+      "year": 2025,
+      "authors": "Chantal Shaib, Tuhin Chakrabarty, Diego Garcia-Olano, Byron C. Wallace",
+      "title": "Measuring AI \"Slop\" in Text",
+      "url": "https://arxiv.org/abs/2509.19163",
+      "key_findings": [
+        "Expert interviews and span-level annotations show binary slop judgments are moderately subjective, yet align reliably with interpretable editorial quality dimensions (coherence, relevance, specificity, originality, proportion).",
+        "Establishes slop as an editorial quality construct rather than an authorship property."
+      ],
+      "limitations": [
+        "Requires span-level human review to capture subtle discourse defects."
+      ],
+      "unslop_translation": "Anchor Unslop rubrics, annotations, and offline probes on concrete editorial quality dimensions and preserve genuine subjective splits instead of forcing artificial binary consensus.",
+      "application_status": "adopted_in_annotation_guide"
+    },
+    {
+      "id": "wqrm-2025",
+      "short_name": "AI-Slop to AI-Polish / WQRM",
+      "arxiv_id": "2504.07532",
+      "year": 2025,
+      "authors": "Tuhin Chakrabarty, Philippe Laban, Chien-Sheng Wu",
+      "title": "AI-Slop to AI-Polish? Aligning Language Models through Edit-Based Writing Rewards and Test-time Computation",
+      "url": "https://arxiv.org/abs/2504.07532",
+      "key_findings": [
+        "Across 4,729 writing quality judgments (WQ benchmark), general reasoning LLMs perform near random when distinguishing expert-edited prose from raw generated prose.",
+        "Dedicated Writing Quality Reward Models trained on minimal human edit pairs reach 74% accuracy with strong OOD generalization and 66% human preference under best-of-N selection (72.2% when margin > 1.0)."
+      ],
+      "limitations": [
+        "Requires neural reward-model weights unsuitable for Unslop's zero-dependency runtime."
+      ],
+      "unslop_translation": "Use edit-aware pairwise comparison (showing source, Candidate A, Candidate B) and calibrate any LLM judge against preference_pairs.jsonl before trusting judge scores.",
+      "application_status": "adopted_in_eval_harness"
+    },
+    {
+      "id": "lamp-2024",
+      "short_name": "LAMP",
+      "arxiv_id": "2409.14509",
+      "year": 2024,
+      "authors": "Tuhin Chakrabarty, Philippe Laban, Chien-Sheng Wu",
+      "title": "Can AI writing be salvaged? Mitigating Idiosyncrasies and Improving Human-AI Alignment in the Writing Process through Edits",
+      "url": "https://arxiv.org/abs/2409.14509",
+      "key_findings": [
+        "Professional writers edited 1,057 paragraphs from GPT-4o, Claude-3.5-Sonnet, and Llama-3.1-70B with strong agreement on a seven-category writing-defect taxonomy.",
+        "No single vendor family outperformed the others in baseline writing quality, demonstrating convergent post-training failure modes."
+      ],
+      "limitations": [
+        "Focused primarily on creative prose paragraphs."
+      ],
+      "unslop_translation": "Model contrastive micro-triplets and preference_pairs.jsonl on minimal span-level edits that hold facts constant while isolating one editorial defect.",
+      "application_status": "adopted_in_dataset_and_design"
+    },
+    {
+      "id": "antislop-ftpo-2025",
+      "short_name": "Antislop / FTPO",
+      "arxiv_id": "2510.15061",
+      "year": 2025,
+      "authors": "Samuel Paech, Allen Roush, Judah Goldfeder, Ravid Shwartz-Ziv",
+      "title": "Antislop: A Comprehensive Framework for Identifying and Eliminating Repetitive Patterns in Language Models",
+      "url": "https://arxiv.org/abs/2510.15061",
+      "key_findings": [
+        "Final-Token Preference Optimization achieves ~90% over-represented pattern reduction while preserving GSM8K/MMLU/creative quality via shared prefixes, k>=4 min-p chosen alternatives, margin-clipped softplus, dual logit-space MSE tethering, and early stopping at 0.8-0.9 win rate."
+      ],
+      "limitations": [
+        "Weight-space training method requiring GPU fine-tuning and per-model phrase mining."
+      ],
+      "unslop_translation": "Translate FTPO weight-free into multi-option replacement guidance (3-5 syntactic alternatives per rule), minimal-edit anchoring on untouched spans, and explicit anti-overcorrection no-op gates.",
+      "application_status": "synthesized_in_training_and_alignment_doc"
+    },
+    {
+      "id": "verbalized-sampling-2025",
+      "short_name": "Verbalized Sampling",
+      "arxiv_id": "2510.01171",
+      "year": 2025,
+      "authors": "Jiayi Zhang, Simon Yu, Derek Chong, Anthony Sicilia, Michael R. Tomz et al.",
+      "title": "Verbalized Sampling: How to Mitigate Mode Collapse and Unlock LLM Diversity",
+      "url": "https://arxiv.org/abs/2510.01171",
+      "key_findings": [
+        "Traces alignment-induced mode collapse to typicality bias in human preference data, where annotators systematically favor familiar, predictable outputs.",
+        "Prompting models to consider a distribution of distinct candidate continuations recovers diversity without fine-tuning."
+      ],
+      "limitations": [
+        "Increased diversity is counterproductive on strict factual, legal, or UI copy where precision overrides novelty."
+      ],
+      "unslop_translation": "Use selective draft-first framing (locking concrete reader, decision, and grounded angle before token 1) for essays, marketing, and creative drafting, while keeping strict factual modes deterministic.",
+      "application_status": "synthesized_in_training_and_alignment_doc"
+    },
+    {
+      "id": "gepa-2025",
+      "short_name": "GEPA",
+      "arxiv_id": "2507.19457",
+      "year": 2025,
+      "authors": "Lakshya A Agrawal, Shangyin Tan, Dilara Soylu, Noah Ziems, Rishi Khare et al.",
+      "title": "GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning",
+      "url": "https://arxiv.org/abs/2507.19457",
+      "key_findings": [
+        "Reflective prompt evolution over natural-language execution traces with Pareto-frontier selection and component crossover outperforms GRPO by +6% average (up to +20%) with up to 35x fewer rollouts, and exceeds MIPROv2 by >10%."
+      ],
+      "limitations": [
+        "Requires grounded diagnostic traces and strict holdout hygiene to avoid overfitting."
+      ],
+      "unslop_translation": "Power scripts/optimize_loop.py with multi-objective Pareto tracking across (J_nat, J_fact, J_voice, J_tok), Dev-only diagnostic trace export, checkpointing, and rollback.",
+      "application_status": "implemented_in_optimize_loop"
+    },
+    {
+      "id": "proctor-2026",
+      "short_name": "PROCTOR",
+      "arxiv_id": "2609.02246",
+      "year": 2026,
+      "authors": "Vansh Wahi",
+      "title": "LLM-as-a-Judge Is Not an Oracle: Why Self-Improving Agents Need Deterministic Guardrails",
+      "url": "https://arxiv.org/abs/2609.02246",
+      "key_findings": [
+        "Cataloged 11 production evaluation failures across judge bias, harness/metric bugs, ground-truth errors, and reward hacking in autonomous prompt-optimization loops.",
+        "Demonstrates that LLM judges must be demoted from oracle to advisor behind five deterministic guardrails: hermetic isolation, capability-disjoint roles, deterministic acceptance checks that outrank the judge, frozen holdouts, and calibration/canary checks."
+      ],
+      "limitations": [
+        "Deterministic checks cannot fully verify subtle stylistic nuance, so advisor judges remain complementary."
+      ],
+      "unslop_translation": "Enforce deterministic hard gates (validate_bundle.py, preservation_guard, J_fact >= 0.98 floor) that outrank LLM judge scores in scripts/eval_harness.py and scripts/optimize_loop.py, strictly isolate holdout splits, and require judge calibration.",
+      "application_status": "implemented_in_harness_and_optimize_loop"
+    },
+    {
+      "id": "literary-taste-2025",
+      "short_name": "LiteraryTaste",
+      "arxiv_id": "2511.09310",
+      "year": 2025,
+      "authors": "John Joon Young Chung, Vishakh Padmakumar, Melissa Roemmele, Yi Wang, Yuqian Sun et al.",
+      "title": "LiteraryTaste: A Preference Dataset for Creative Writing Personalization",
+      "url": "https://arxiv.org/abs/2511.09310",
+      "key_findings": [
+        "Collected stated preferences and 100 revealed pairwise choices per reader across 60 readers; stated preferences weakly predicted revealed choices.",
+        "Modeling personal revealed taste reached 75.8% accuracy vs 67.7% for average collective taste, confirming strong legitimate reader disagreement."
+      ],
+      "limitations": [
+        "Focused on creative writing snippets."
+      ],
+      "unslop_translation": "Preserve author voice via voice-sample calibration rather than a universal chatty persona, and explicitly encode subjective_split pairs in preference_pairs.jsonl.",
+      "application_status": "adopted_in_dataset_and_annotation_guide"
+    },
+    {
+      "id": "prose-2025",
+      "short_name": "PROSE",
+      "arxiv_id": "2505.23815",
+      "year": 2025,
+      "authors": "Stéphane Aroca-Ouellette, Natalie Mackraz, Barry-John Theobald, Katherine Metcalf",
+      "title": "Aligning LLMs by Predicting Preferences from User Writing Samples",
+      "url": "https://arxiv.org/abs/2505.23815",
+      "key_findings": [
+        "Iterative refinement and cross-sample verification of inferred user style preferences outperform single-shot preference inference by +33% and add +9% over standard in-context learning."
+      ],
+      "limitations": [
+        "Requires representative user samples to infer structural invariants accurately."
+      ],
+      "unslop_translation": "Structure voice-sample tasks to test extraction of verifiable cadence/register invariants without caricaturing rare quirks or copying banned mutable em dashes.",
+      "application_status": "adopted_in_behavioral_tasks"
+    },
+    {
+      "id": "writingbench-2025",
+      "short_name": "WritingBench",
+      "arxiv_id": "2503.05244",
+      "year": 2025,
+      "authors": "Yuning Wu, Jiahao Mei, Ming Yan, Chenliang Li, Shaopeng Lai et al.",
+      "title": "WritingBench: A Comprehensive Benchmark for Generative Writing",
+      "url": "https://arxiv.org/abs/2503.05244",
+      "key_findings": [
+        "Spans 6 domains and 100 subdomains using query-dependent evaluation criteria (style, format, length, domain constraints) rather than a single static writing rubric."
+      ],
+      "limitations": [
+        "Relies on LLM rubric execution for open-ended criteria."
+      ],
+      "unslop_translation": "Attach task-specific hard_constraints and tailored editorial_rubric items to every entry in behavioral_tasks.jsonl across 24 distinct mode/register combinations.",
+      "application_status": "adopted_in_behavioral_tasks"
+    },
+    {
+      "id": "pride-and-prejudice-2024",
+      "short_name": "Pride and Prejudice",
+      "arxiv_id": "2402.11436",
+      "year": 2024,
+      "authors": "Wenda Xu, Guanglei Zhu, Xuandong Zhao, Liangming Pan, Lei Li et al.",
+      "title": "Pride and Prejudice: LLM Amplifies Self-Bias in Self-Refinement",
+      "url": "https://arxiv.org/abs/2402.11436",
+      "key_findings": [
+        "Across six model families, blind Self-Refine loops amplify a model's own stylistic self-bias while appearing superficially fluent.",
+        "Grounded external verification (deterministic checks or independent cross-family judges) mitigates self-bias and recovers real quality gains."
+      ],
+      "limitations": [
+        "Evaluated on generation and reasoning tasks; exact magnitude varies by task."
+      ],
+      "unslop_translation": "Avoid multi-round blind self-critique in runtime skills; ground edits in deterministic unslop_lint + preservation_guard checks and require blind cross-family judging in evals.",
+      "application_status": "adopted_in_eval_harness_and_docs"
+    },
+    {
+      "id": "learning-dynamics-2024",
+      "short_name": "Learning Dynamics / Squeezing Effect",
+      "arxiv_id": "2407.10490",
+      "year": 2024,
+      "authors": "Yi Ren, Danica J. Sutherland",
+      "title": "Learning Dynamics of LLM Finetuning",
+      "url": "https://arxiv.org/abs/2407.10490",
+      "key_findings": [
+        "Proves that negative gradient updates in off-policy DPO push probability mass onto the highest-logit fallback token via softmax coupling (the squeezing effect), causing replacement-tic collapse."
+      ],
+      "limitations": [
+        "Theoretical and gradient-space analysis of parameter updates."
+      ],
+      "unslop_translation": "Explains empirical replacement shifts (e.g., em-dash reduction triggering staccato fragments) and motivates anti_slop_slop negative examples in the dataset.",
+      "application_status": "synthesized_in_training_and_alignment_doc"
+    },
+    {
+      "id": "likelihood-displacement-2024",
+      "short_name": "Likelihood Displacement",
+      "arxiv_id": "2410.08847",
+      "year": 2024,
+      "authors": "Noam Razin, Sadhika Malladi, Adithya Bhaskar, Danqi Chen, Sanjeev Arora et al.",
+      "title": "Unintentional Unalignment: Likelihood Displacement in Direct Preference Optimization",
+      "url": "https://arxiv.org/abs/2410.08847",
+      "key_findings": [
+        "Shows DPO margin optimization can simultaneously drive down likelihood of both preferred and rejected responses when they share similar prefixes or small edit distance."
+      ],
+      "limitations": [
+        "Specific to margin-only off-policy preference objectives."
+      ],
+      "unslop_translation": "Guides minimal-edit anchoring and explicit positive demonstrations so anti-slop rules do not push models away from natural human phrasing.",
+      "application_status": "synthesized_in_training_and_alignment_doc"
+    },
+    {
+      "id": "raid-2024",
+      "short_name": "RAID",
+      "arxiv_id": "2405.07940",
+      "year": 2024,
+      "authors": "Liam Dugan, Alyssa Hwang, Filip Trhlik, Josh Magnus Ludan, Andrew Zhu et al.",
+      "title": "RAID: A Shared Benchmark for Robust Evaluation of Machine-Generated Text Detectors",
+      "url": "https://arxiv.org/abs/2405.07940",
+      "key_findings": [
+        "Across 6M+ texts spanning 11 models, 8 domains, and 11 perturbations, automatic prose classifiers degrade sharply under unseen domains, decoding shifts, and light paraphrasing."
+      ],
+      "limitations": [
+        "Benchmark centers on 2023-2024 model checkpoints."
+      ],
+      "unslop_translation": "Reinforces Unslop's engineering stance: never ship brittle black-box prose classifiers in runtime skills; evaluate writing-state statistical probes strictly offline with OOD genre checks.",
+      "application_status": "adopted_in_offline_probe_policy"
+    },
+    {
+      "id": "lc-alpacaeval-2024",
+      "short_name": "Length-Controlled AlpacaEval",
+      "arxiv_id": "2404.04475",
+      "year": 2024,
+      "authors": "Yann Dubois, Balázs Galambosi, Percy Liang, Tatsunori B. Hashimoto",
+      "title": "Length-Controlled AlpacaEval: A Simple Way to Debias Automatic Evaluators",
+      "url": "https://arxiv.org/abs/2404.04475",
+      "key_findings": [
+        "Automatic LLM judges exhibit strong verbosity bias favoring longer responses; controlling for length differences substantially improves correlation with human preferences."
+      ],
+      "limitations": [
+        "Regression debiasing assumes sufficient sample size across length deltas."
+      ],
+      "unslop_translation": "Track verbosity-bias correlation (preference vs word-count delta) and length ratios directly inside scripts/eval_harness.py score-blind-verdicts and calibrate-judge.",
+      "application_status": "implemented_in_eval_harness"
+    }
+  ],
+  "multi_model_baselines": {
+    "source_note": "Aggregated from local evaluation of unslop_lint.py (v0.10.6, strict profile) across 2,320 public model-generated documents: 1,200 analytical essays (120 prompts x 10 models) and 1,120 creative-writing outputs (32 prompts x 35 flagship checkpoints). Measured pure-Python runtime: 13.59 ms/doc (~950 words).",
+    "total_documents": 2320,
+    "measured_runtime_ms_per_doc": 13.59,
+    "analytical_essays_1200": [
+      {
+        "model": "openai/gpt-4o-mini",
+        "avg_words": 913,
+        "findings_per_doc": 6.33,
+        "dash_cluster_pct": 25.8,
+        "superficial_ing_pct": 74.2,
+        "watched_vocab_pct": 74.2,
+        "transition_stack_pct": 89.2,
+        "sig_inflation_pct": 38.3,
+        "generic_conclusion_pct": 91.7,
+        "broader_reframe_pct": 7.5,
+        "mean_sentence_cv": 0.282,
+        "cv_under_0_30_pct": 74.2
+      },
+      {
+        "model": "openai/gpt-4.1-nano",
+        "avg_words": 885,
+        "findings_per_doc": 6.01,
+        "dash_cluster_pct": 80.8,
+        "superficial_ing_pct": 80.8,
+        "watched_vocab_pct": 60.0,
+        "transition_stack_pct": 75.8,
+        "sig_inflation_pct": 24.2,
+        "generic_conclusion_pct": 69.2,
+        "broader_reframe_pct": 21.7,
+        "mean_sentence_cv": 0.292,
+        "cv_under_0_30_pct": 61.3
+      },
+      {
+        "model": "openai/gpt-oss-20b",
+        "avg_words": 1292,
+        "findings_per_doc": 5.34,
+        "dash_cluster_pct": 97.5,
+        "superficial_ing_pct": 66.7,
+        "watched_vocab_pct": 80.8,
+        "transition_stack_pct": 30.8,
+        "sig_inflation_pct": 15.0,
+        "generic_conclusion_pct": 21.7
+      },
+      {
+        "model": "google/gemini-2.5-flash-lite",
+        "avg_words": 924,
+        "findings_per_doc": 5.58,
+        "dash_cluster_pct": 1.7,
+        "superficial_ing_pct": 58.3,
+        "watched_vocab_pct": 93.3,
+        "transition_stack_pct": 50.0,
+        "sig_inflation_pct": 35.8,
+        "generic_conclusion_pct": 75.0,
+        "broader_reframe_pct": 29.2,
+        "mean_sentence_cv": 0.347,
+        "cv_under_0_30_pct": 19.2
+      },
+      {
+        "model": "google/gemma-3-4b-it",
+        "avg_words": 1017,
+        "findings_per_doc": 4.92,
+        "dash_cluster_pct": 9.2,
+        "superficial_ing_pct": 65.0,
+        "watched_vocab_pct": 79.2,
+        "transition_stack_pct": 50.8,
+        "sig_inflation_pct": 33.3,
+        "generic_conclusion_pct": 50.0
+      },
+      {
+        "model": "meta-llama/llama-4-scout",
+        "avg_words": 757,
+        "findings_per_doc": 3.33,
+        "dash_cluster_pct": 0.0,
+        "superficial_ing_pct": 30.0,
+        "watched_vocab_pct": 45.8,
+        "transition_stack_pct": 31.7,
+        "sig_inflation_pct": 29.2,
+        "generic_conclusion_pct": 98.3,
+        "broader_reframe_pct": 2.5,
+        "mean_sentence_cv": 0.287,
+        "cv_under_0_30_pct": 73.3
+      },
+      {
+        "model": "qwen/qwen3-30b-a3b",
+        "avg_words": 832,
+        "findings_per_doc": 4.59,
+        "dash_cluster_pct": 95.8,
+        "superficial_ing_pct": 60.0,
+        "watched_vocab_pct": 60.0,
+        "transition_stack_pct": 57.5,
+        "sig_inflation_pct": 24.2,
+        "generic_conclusion_pct": 74.2,
+        "broader_reframe_pct": 43.3,
+        "mean_sentence_cv": 0.325,
+        "cv_under_0_30_pct": 33.6
+      },
+      {
+        "model": "mistralai/mistral-nemo",
+        "avg_words": 689,
+        "findings_per_doc": 3.48,
+        "dash_cluster_pct": 5.8,
+        "superficial_ing_pct": 49.2,
+        "watched_vocab_pct": 80.8,
+        "transition_stack_pct": 23.3,
+        "sig_inflation_pct": 25.0,
+        "generic_conclusion_pct": 28.3
+      },
+      {
+        "model": "x-ai/grok-4-fast",
+        "avg_words": 1175,
+        "findings_per_doc": 6.97,
+        "dash_cluster_pct": 99.2,
+        "superficial_ing_pct": 90.8,
+        "watched_vocab_pct": 85.8,
+        "transition_stack_pct": 29.2,
+        "sig_inflation_pct": 21.7,
+        "generic_conclusion_pct": 85.8
+      },
+      {
+        "model": "z-ai/glm-4.6",
+        "avg_words": 996,
+        "findings_per_doc": 4.15,
+        "dash_cluster_pct": 70.0,
+        "superficial_ing_pct": 45.0,
+        "watched_vocab_pct": 75.0,
+        "transition_stack_pct": 11.7,
+        "sig_inflation_pct": 25.0,
+        "generic_conclusion_pct": 75.0
+      }
+    ],
+    "creative_writing_1120_lineages": [
+      {
+        "lineage": "claude-3.5-sonnet",
+        "avg_words_range": [798, 798],
+        "em_dash_doc_pct_range": [6.2, 6.2],
+        "em_dash_per_1k_words_range": [0.7, 0.7],
+        "staccato_drama_doc_pct_range": [37.5, 37.5],
+        "watched_vocab_doc_pct_range": [0.0, 0.0],
+        "mean_sentence_cv_range": [0.66, 0.66],
+        "dominant_signature": "Restrained em dashes; moderate literary tics."
+      },
+      {
+        "lineage": "claude-3.7-sonnet to opus-4-8",
+        "avg_words_range": [941, 1021],
+        "em_dash_doc_pct_range": [90.6, 100.0],
+        "em_dash_per_1k_words_range": [7.91, 13.45],
+        "staccato_drama_doc_pct_range": [53.1, 81.2],
+        "watched_vocab_doc_pct_range": [0.0, 6.2],
+        "mean_sentence_cv_range": [0.66, 0.93],
+        "dominant_signature": "Heavy em-dash cadence and stacked dramatic beats; low corporate vocabulary in fiction."
+      },
+      {
+        "lineage": "chatgpt-4o-latest / o3",
+        "avg_words_range": [936, 1275],
+        "em_dash_doc_pct_range": [93.8, 96.9],
+        "em_dash_per_1k_words_range": [8.91, 12.14],
+        "staccato_drama_doc_pct_range": [59.4, 93.8],
+        "watched_vocab_doc_pct_range": [0.0, 0.0],
+        "mean_sentence_cv_range": [0.67, 0.73],
+        "dominant_signature": "High em-dash rate paired with theatrical staccato punchlines."
+      },
+      {
+        "lineage": "gpt-5 to gpt-5.5",
+        "avg_words_range": [1756, 2506],
+        "em_dash_doc_pct_range": [75.0, 100.0],
+        "em_dash_per_1k_words_range": [2.12, 9.37],
+        "staccato_drama_doc_pct_range": [84.4, 96.9],
+        "watched_vocab_doc_pct_range": [0.0, 6.2],
+        "mean_sentence_cv_range": [0.73, 0.81],
+        "dominant_signature": "2x verbosity inflation and live replacement-tic shift (em dashes dropped 4.4x from gpt-5.2 to gpt-5.5 while staccato hit 96.9%)."
+      },
+      {
+        "lineage": "gemini-2.5-flash / pro",
+        "avg_words_range": [1184, 1259],
+        "em_dash_doc_pct_range": [0.0, 75.0],
+        "em_dash_per_1k_words_range": [0.0, 1.82],
+        "staccato_drama_doc_pct_range": [46.9, 68.8],
+        "watched_vocab_doc_pct_range": [9.4, 25.0],
+        "mean_sentence_cv_range": [0.63, 0.7],
+        "dominant_signature": "Low em dashes, highest lexical slop and elevated negative-reframe rate."
+      },
+      {
+        "lineage": "llama-4-maverick",
+        "avg_words_range": [903, 903],
+        "em_dash_doc_pct_range": [0.0, 0.0],
+        "em_dash_per_1k_words_range": [0.1, 0.1],
+        "staccato_drama_doc_pct_range": [9.4, 9.4],
+        "watched_vocab_doc_pct_range": [6.2, 6.2],
+        "mean_sentence_cv_range": [0.53, 0.53],
+        "dominant_signature": "Low dash and staccato drama, flattest sentence CV, and near-universal generic recap endings in essays."
+      },
+      {
+        "lineage": "qwen3-235b to qwen3.5-397b",
+        "avg_words_range": [886, 995],
+        "em_dash_doc_pct_range": [50.0, 100.0],
+        "em_dash_per_1k_words_range": [0.91, 11.92],
+        "staccato_drama_doc_pct_range": [62.5, 78.1],
+        "watched_vocab_doc_pct_range": [9.4, 9.4],
+        "mean_sentence_cv_range": [0.66, 0.67],
+        "dominant_signature": "Em-dash to staccato shift plus 43.3% broader negative-reframe rate in analytical essays."
+      },
+      {
+        "lineage": "mistral-large-2411 to 2512",
+        "avg_words_range": [1031, 1044],
+        "em_dash_doc_pct_range": [56.2, 93.8],
+        "em_dash_per_1k_words_range": [2.3, 10.36],
+        "staccato_drama_doc_pct_range": [37.5, 90.6],
+        "watched_vocab_doc_pct_range": [0.0, 12.5],
+        "mean_sentence_cv_range": [0.56, 0.8],
+        "dominant_signature": "Rapid convergence toward high em-dash and staccato cadence."
+      },
+      {
+        "lineage": "deepseek-r1 to r1-0528",
+        "avg_words_range": [841, 1197],
+        "em_dash_doc_pct_range": [6.2, 100.0],
+        "em_dash_per_1k_words_range": [0.13, 11.11],
+        "staccato_drama_doc_pct_range": [65.6, 68.8],
+        "watched_vocab_doc_pct_range": [3.1, 6.2],
+        "mean_sentence_cv_range": [0.68, 0.71],
+        "dominant_signature": "Checkpoint discontinuity cutting em dashes 85x while superficial-ing increased 4x."
+      }
+    ]
+  }
+}
