@@ -1435,12 +1435,15 @@ def call_provider_api(
     prompt: str,
     system_prompt: str = "",
     temperature: float = 0.2,
-    max_tokens: int = 1024,
+    max_tokens: int | None = None,
     timeout: int = 60,
     dry_run: bool = False,
 ) -> dict[str, Any]:
     if provider not in PROVIDER_ENV_VARS:
         raise ProviderConfigError(f"Unsupported provider: {provider}")
+    if max_tokens is None:
+        # Current Claude models always think, and thinking counts toward max_tokens.
+        max_tokens = 16000 if provider == "anthropic" else 1024
     env_var = PROVIDER_ENV_VARS[provider]
     api_key = os.environ.get(env_var, "").strip()
     if dry_run:
@@ -1476,10 +1479,10 @@ def call_provider_api(
         }
     elif provider == "anthropic":
         url = "https://api.anthropic.com/v1/messages"
+        # No temperature: current Claude models reject sampling parameters with a 400.
         body = {
             "model": model,
             "max_tokens": max_tokens,
-            "temperature": temperature,
             "messages": [{"role": "user", "content": prompt}],
         }
         if system_prompt:
@@ -1622,7 +1625,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_prov.add_argument("--arm", default="candidate")
     p_prov.add_argument("--out-jsonl", default=None)
     p_prov.add_argument("--temperature", type=float, default=0.2)
-    p_prov.add_argument("--max-tokens", type=int, default=1024)
+    p_prov.add_argument(
+        "--max-tokens", type=int, default=None, help="default: 16000 for anthropic, else 1024"
+    )
     p_prov.add_argument("--timeout", type=int, default=60)
     p_prov.add_argument("--dry-run", action="store_true")
     return parser
