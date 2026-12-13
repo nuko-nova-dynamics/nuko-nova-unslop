@@ -1434,13 +1434,20 @@ def call_provider_api(
     model: str,
     prompt: str,
     system_prompt: str = "",
-    temperature: float = 0.2,
-    max_tokens: int = 1024,
-    timeout: int = 60,
+    temperature: float | None = None,
+    max_tokens: int | None = None,
+    timeout: int | None = None,
     dry_run: bool = False,
 ) -> dict[str, Any]:
     if provider not in PROVIDER_ENV_VARS:
         raise ProviderConfigError(f"Unsupported provider: {provider}")
+    anthropic = provider == "anthropic"
+    if max_tokens is None:
+        # Current Claude models always think, and thinking counts toward max_tokens.
+        max_tokens = 16000 if anthropic else 1024
+    if timeout is None:
+        # A non-streaming reply with room for 16000 tokens can take minutes.
+        timeout = 600 if anthropic else 60
     env_var = PROVIDER_ENV_VARS[provider]
     api_key = os.environ.get(env_var, "").strip()
     if dry_run:
@@ -1467,7 +1474,7 @@ def call_provider_api(
         body = {
             "model": model,
             "messages": messages,
-            "temperature": temperature,
+            "temperature": 0.2 if temperature is None else temperature,
             "max_tokens": max_tokens,
         }
         headers = {
@@ -1479,9 +1486,12 @@ def call_provider_api(
         body = {
             "model": model,
             "max_tokens": max_tokens,
-            "temperature": temperature,
             "messages": [{"role": "user", "content": prompt}],
         }
+        # Sent only when asked for: current Claude models reject sampling parameters with a 400,
+        # while older ones such as Sonnet 4.6 still accept them.
+        if temperature is not None:
+            body["temperature"] = temperature
         if system_prompt:
             body["system"] = system_prompt
         headers = {
@@ -1493,7 +1503,10 @@ def call_provider_api(
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
         body = {
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens},
+            "generationConfig": {
+                "temperature": 0.2 if temperature is None else temperature,
+                "maxOutputTokens": max_tokens,
+            },
         }
         if system_prompt:
             body["systemInstruction"] = {"parts": [{"text": system_prompt}]}
@@ -1621,9 +1634,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_prov.add_argument("--system-file", default=None)
     p_prov.add_argument("--arm", default="candidate")
     p_prov.add_argument("--out-jsonl", default=None)
-    p_prov.add_argument("--temperature", type=float, default=0.2)
-    p_prov.add_argument("--max-tokens", type=int, default=1024)
-    p_prov.add_argument("--timeout", type=int, default=60)
+    p_prov.add_argument(
+        "--temperature",
+        type=float,
+        default=None,
+        help="default: 0.2, except anthropic, where it is sent only when given",
+    )
+    p_prov.add_argument(
+        "--max-tokens", type=int, default=None, help="default: 16000 for anthropic, else 1024"
+    )
+    p_prov.add_argument(
+        "--timeout", type=int, default=None, help="seconds; default: 600 for anthropic, else 60"
+    )
     p_prov.add_argument("--dry-run", action="store_true")
     return parser
 
